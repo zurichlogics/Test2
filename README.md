@@ -1,6 +1,12 @@
-# US plate scanner
-Static page, no server code. Upload all files to one folder on any HTTPS host (GitHub Pages works); live camera needs HTTPS.
-Local test: `python3 -m http.server`, then http://localhost:8000.
+# enable.id scanner
+All-in-one scanner in the browser: every common 1D/2D code, number plates worldwide, passports and ID cards (MRZ), digital seals.
+Static files, no server code, nothing is uploaded. Put all files in one folder on any HTTPS host (GitHub Pages works).
+After the first visit it also works offline. When you change a .wasm or .onnx file, raise the number in CACHE in sw.js.
 
-Models: plate detection from open-image-models and plate OCR from fast-plate-ocr (ankandrew, MIT); text detection and
-recognition from PaddleOCR PP-OCRv3 via RapidOCR (Apache 2.0); all stored as 16-bit. Runtime: onnxruntime-web 1.30.0 (MIT).
+- parse.js: ID documents, seals, code contents (from ScannerAllinOne)
+- mrzfind.js: finds passport/ID lines (from ScannerAllinOne)
+- plates.js: countries, regions, serial formats. Add wording or formats here.
+- engine.js: plate and text models. codes.js: code reader.
+
+Third party: plate models by ankandrew (open-image-models, fast-plate-ocr; MIT), PP-OCRv3 text models (PaddleOCR via RapidOCR;
+Apache 2.0), onnxruntime-web 1.30.0 (MIT), zxing-wasm 2.2.4 (MIT), zxing-cpp (Apache 2.0).

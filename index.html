@@ -1,316 +1,367 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>US plate scanner</title>
-<meta name="claude:search" content="A license plate scanner (ALPR / ANPR) for US plates that runs in the phone browser. Point the camera at a plate or pick a photo; it reads the number and the issuing state, lets you correct them, and keeps a list of scans on the phone. White plate-styled result on a deep blue and white page.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>enable.id scanner</title>
+<meta name="claude:search" content="An all-in-one camera scanner for the phone browser. It works out by itself whether it sees a QR code or barcode, a number plate from any country, the machine readable zone of a passport or ID card, or a digital seal, and reads it. Full-screen camera with a transparent glass list of scans in the bottom third, enable.id logo colours: blue, yellow, coral, green.">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="enable.id">
+<meta name="theme-color" content="#080c18"><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0d1220);--ink:light-dark(#10172a,#eef1f8);--dim:light-dark(#525c74,#a5aec4);--line:light-dark(#cdd3e0,#33405e);--blue:#17449e;--act:light-dark(#17449e,#8db2ff);--red:#c0182b}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
-h1,h2{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:700;line-height:1.05;margin:0}
-button,select,input{font:inherit;color:inherit}
-button{min-height:48px;padding:0 16px;border:1.5px solid var(--line);border-radius:10px;background:none;font-weight:600;cursor:pointer}
-button:disabled{opacity:.45;cursor:default}
-:focus-visible{outline:3px solid #f2b600;outline-offset:2px}
+:root{color-scheme:dark;--code:#4c86ff;--plate:#feb92c;--doc:#ff6d56;--seal:#1ccf8c;--dim:#c3cadb;--hair:#ffffff24;--t:env(safe-area-inset-top);--b:env(safe-area-inset-bottom)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
+body{background:#080c18;color:#fff;font:16px/1.4 Geist,"Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:-.01em;user-select:none;-webkit-user-select:none}
+button,input,select{font:inherit;letter-spacing:inherit;color:inherit}
+button{background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:2px solid #fff;outline-offset:3px;border-radius:8px}
 [hidden]{display:none!important}
-.wrap{max-width:1080px;margin:auto;padding:0 16px}
+svg{display:block}.g{fill:currentColor}
+.lift{filter:drop-shadow(0 1px 2px #000a) drop-shadow(0 6px 16px #0009)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
 
-<style>
-.top{background:var(--blue);color:#fff;padding:16px 0 20px}
-.top .wrap{display:grid;gap:14px}
-h1{font-size:34px}
-#view{position:relative;background:#0a1430;border-radius:14px;overflow:hidden;height:min(56svh,520px);display:grid;place-items:center}
-#view video,#view #still,#view #over{position:absolute;inset:0;width:100%;height:100%}
-#view video{object-fit:cover}#over{pointer-events:none}
-#idle{display:grid;justify-items:center;gap:14px;padding:20px;text-align:center;max-width:380px}
-#idle svg{width:min(240px,62vw);height:auto}
-#idle p{margin:0}
-#msg{position:absolute;left:10px;right:10px;bottom:10px;margin:0;padding:8px 12px;border-radius:9px;background:#0a1430d9;font-weight:500;text-align:center}
-#cam{position:absolute;top:10px;right:10px;display:flex;gap:8px}
-#cam button{background:#0a1430d9;border-color:#ffffff59;min-width:48px}
-.acts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.acts button{border-color:#ffffff73}
-#live{grid-column:1/-1;background:#fff;color:#17449e;border-color:#fff;font-size:18px;min-height:54px}
-#bar{height:6px;border-radius:3px;background:#ffffff33;width:100%;overflow:hidden}#bar i{display:block;height:100%;width:0;background:#fff}
-@media(min-width:800px){.acts{grid-template-columns:2fr 1fr 1fr}#live{grid-column:auto}}
-</style>
-<header class="top"><div class="wrap">
-  <h1>US plate scanner</h1>
-  <div id="view">
-    <video id="video" playsinline muted hidden></video>
-    <canvas id="still" hidden></canvas><canvas id="over"></canvas>
-    <div id="idle">
-      <svg viewBox="0 0 240 124" aria-hidden="true"><rect x="2" y="2" width="236" height="120" rx="12" fill="#fff"/><rect x="8" y="8" width="224" height="108" rx="8" fill="none" stroke="#17449e" stroke-width="2.5"/><g fill="#0a1430"><rect x="46" y="15" width="18" height="7" rx="3.5"/><rect x="176" y="15" width="18" height="7" rx="3.5"/><rect x="46" y="102" width="18" height="7" rx="3.5"/><rect x="176" y="102" width="18" height="7" rx="3.5"/></g><text x="120" y="29" text-anchor="middle" font-family="Barlow Condensed,Arial Narrow,sans-serif" font-weight="700" font-size="17" fill="#c0182b">YOUR STATE</text><text x="120" y="84" text-anchor="middle" font-family="Barlow Condensed,Arial Narrow,sans-serif" font-weight="700" font-size="58" textLength="196" lengthAdjust="spacingAndGlyphs" fill="#17449e">ABC 1234</text></svg>
-      <p id="load">Loading the plate reader. The first visit downloads about 27 MB.</p>
-      <div id="bar"><i></i></div>
-    </div>
-    <div id="cam" hidden><button id="zoom" aria-label="Zoom">1×</button><button id="torch" hidden aria-pressed="false">Light</button></div>
-    <p id="msg" role="status" hidden></p>
-  </div>
-  <div class="acts">
-    <button id="live" disabled>Start live scan</button>
-    <button id="shoot" disabled>Take photo</button>
-    <button id="pick" disabled>Choose photo</button>
-  </div>
-  <input id="fshoot" type="file" accept="image/*" capture="environment" hidden>
-  <input id="fpick" type="file" accept="image/*" multiple hidden>
-</div></header>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="s-code" viewBox="108 106 100 100"><path d="M114 110h34v18h-16v18h-18zM204 110h-34v18h16v18h18zM114 200h34v-18h-16v-18h-18zM204 200h-34v-18h16v-18h18zM143 141h31v30h-31z"/></symbol>
+<symbol id="s-plate" viewBox="276 97 116 116"><path fill-rule="evenodd" d="M297 119h74q18 0 18 18v36q0 18-18 18h-74q-18 0-18-18v-36q0-18 18-18zm11 15v42h68v-42z"/></symbol>
+<symbol id="s-doc" viewBox="106 279 106 106"><path d="M155 290l-45 41 45 40v-25l-17-15 17-16zM206 290l-45 41 45 40v-25l-17-15 17-16z"/></symbol>
+<symbol id="s-seal" viewBox="276 279 104 104"><circle cx="298" cy="331" r="13"/><path fill="none" stroke="currentColor" stroke-width="13" stroke-linecap="round" d="M322 303q22 28 0 56M346 286q40 45 0 90"/></symbol>
+<symbol id="logo" viewBox="80 79 331 329"><rect x="80" y="79" width="155" height="155" rx="32" fill="#125cfb"/><rect x="256" y="79" width="155" height="155" rx="32" fill="#feb92c"/><rect x="80" y="253" width="155" height="155" rx="32" fill="#ff5e45"/><rect x="256" y="253" width="155" height="155" rx="32" fill="#0ab778"/><g fill="#fff" color="#fff"><use href="#s-code" x="108" y="106" width="100" height="100"/><use href="#s-plate" x="276" y="97" width="116" height="116"/><use href="#s-doc" x="106" y="279" width="106" height="106"/><use href="#s-seal" x="276" y="279" width="104" height="104"/></g></symbol>
+</defs></svg>
 
 <style>
-main{padding:22px 0 40px}
-main .wrap{display:grid;gap:30px}
-#plate{position:relative;background:#fff;color:var(--blue);border:3px solid var(--blue);border-radius:16px;box-shadow:0 0 0 5px #fff,0 0 0 6.5px var(--line);margin:6px;padding:12px 14px 14px;text-align:center;max-width:460px}
-#plate select{appearance:none;border:0;border-bottom:2px dotted #c0182b99;border-radius:0;background:none;color:#c0182b;font:700 22px/1.2 "Barlow Condensed","Arial Narrow",sans-serif;text-align:center;text-align-last:center;min-height:44px;max-width:100%;padding:0 8px;cursor:pointer}
-#plate option{color:#10172a;background:#fff}
-#num{display:block;width:100%;border:0;background:none;color:var(--blue);text-align:center;font:700 clamp(54px,18vw,88px)/1 "Barlow Condensed","Arial Narrow",sans-serif;letter-spacing:.03em;text-transform:uppercase;padding:0}
-#how{margin:12px 6px 0}#doubt{margin:4px 6px 0;color:var(--dim)}
-.two{display:flex;flex-wrap:wrap;gap:10px;margin:14px 6px 0}
-#copy{background:var(--blue);color:#fff;border-color:var(--blue);flex:1 1 150px;max-width:260px}
-h2{font-size:26px}
-.head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
-#list{list-style:none;margin:10px 0 0;padding:0}
-#list li{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;border-top:1px solid var(--line)}
-#list .open{border:0;border-radius:0;padding:10px 0;text-align:start;display:grid;grid-template-columns:minmax(0,8.5rem) minmax(0,1fr);gap:12px;align-items:center;font-weight:500}
-#list b{font:700 28px/1.1 "Barlow Condensed","Arial Narrow",sans-serif;color:var(--act);letter-spacing:.02em;overflow-wrap:anywhere}
-#list small{display:block;font-size:14px;color:var(--dim);font-weight:400}
-#list .del{border:0;color:var(--dim);font-weight:500;padding:0 4px 0 12px}
-.note{color:var(--dim);max-width:66ch;margin:0}
-@media(min-width:800px){main .wrap{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px}.note{grid-column:1/-1}}
+#back{position:fixed;inset:0;overflow:hidden}
+#back i{position:absolute;width:70vmax;height:70vmax;border-radius:50%;opacity:.5;animation:drift 22s ease-in-out infinite alternate}
+#back i:nth-child(1){left:-35vmax;top:-30vmax;background:radial-gradient(#125cfb,#125cfb00 68%)}
+#back i:nth-child(2){right:-38vmax;top:-26vmax;background:radial-gradient(#feb92c,#feb92c00 66%);opacity:.32;animation-delay:-6s}
+#back i:nth-child(3){left:-34vmax;bottom:-28vmax;background:radial-gradient(#ff5e45,#ff5e4500 66%);opacity:.4;animation-delay:-12s}
+#back i:nth-child(4){right:-34vmax;bottom:-32vmax;background:radial-gradient(#0ab778,#0ab77800 66%);opacity:.42;animation-delay:-17s}
+@keyframes drift{to{transform:translate(5vmax,4vmax) scale(1.08)}}
+#video,#over{position:fixed;inset:0;width:100%;height:100%}#video{object-fit:cover;transform-origin:50% 33.3%}
+#still{position:fixed}#over{pointer-events:none}
+#shade{position:fixed;inset:0;pointer-events:none;background:linear-gradient(#080c1899,#080c1800 18%)}
+#stage{position:fixed;left:0;right:0;top:0;height:66.67%}
+#hello{position:absolute;inset:calc(64px + var(--t)) 0 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(12px,3vh,26px);padding:0 28px;text-align:center}
+#hello>svg{width:clamp(76px,14vh,124px);height:clamp(76px,14vh,124px);animation:float 6s ease-in-out infinite;filter:drop-shadow(0 22px 30px #000a)}
+@keyframes float{50%{transform:translateY(-8px)}}
+#hello p{margin:0;max-width:30ch;font-size:18px;line-height:1.4;text-wrap:balance}
+#go{display:grid;justify-items:center;gap:10px;font-weight:600;font-size:17px;min-width:120px}
+#go i{width:74px;height:74px;border-radius:50%;border:4px solid #fff;display:grid;place-items:center;transition:transform .2s}
+#go i::after{content:"";width:54px;height:54px;border-radius:50%;background:#fff}#go:active i{transform:scale(.93)}
+header{position:fixed;left:0;right:0;top:0;padding:calc(10px + var(--t)) 10px 0 18px;display:flex;align-items:center;gap:10px}
+header>svg{width:32px;height:32px;flex:none}header h1{flex:1;margin:0;font-size:23px;font-weight:600;letter-spacing:-.035em}
+.ic{width:48px;height:48px;display:grid;place-items:center;flex:none}
+.ic svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.ic[aria-pressed=true]{color:var(--plate)}
+#tools{position:absolute;right:10px;bottom:10px;display:grid;gap:4px;animation:float 7s ease-in-out infinite}
+#tools b{font-weight:600;font-size:18px}
+#say{position:absolute;left:18px;right:70px;bottom:18px;margin:0;font-weight:500;text-shadow:0 1px 3px #000,0 2px 18px #000}
 </style>
-<main><div class="wrap">
-  <section id="result" aria-label="Current plate">
-    <div id="plate">
-      <select id="state" aria-label="State"></select>
-      <input id="num" aria-label="Plate number" maxlength="10" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="———">
-    </div>
-    <p id="how">Scan a plate, or type one in.</p>
-    <p id="doubt" hidden></p>
-    <div class="two"><button id="copy" disabled>Copy plate</button></div>
-  </section>
-  <section>
-    <div class="head"><h2>Scanned plates</h2><span id="tools" hidden><button id="all">Copy list</button> <button id="clear">Clear</button></span></div>
-    <p id="none" class="note">Plates you scan are listed here and stay in this browser.</p>
-    <ul id="list"></ul>
-  </section>
-  <p class="note">Reads standard and most specialty plates from all 50 states, D.C. and the territories. Images are processed on this phone and never uploaded. Check the number before relying on it: O and 0, dirt, glare and small stacked letters cause most misreads.</p>
-</div></main>
+<div id="back" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+<video id="video" playsinline muted autoplay hidden></video><canvas id="still" hidden></canvas>
+<div id="shade"></div><canvas id="over"></canvas>
+<main id="stage" aria-label="Camera">
+  <div id="hello"><svg aria-hidden="true"><use href="#logo"/></svg><p id="msg">Point at any code, number plate, passport or ID card. It recognises what it is and reads it.</p><button id="go" class="lift"><i></i>Start camera</button></div>
+  <p id="say" role="status"></p>
+  <div id="tools" class="lift" hidden>
+    <button class="ic" id="torch" hidden aria-pressed="false" aria-label="Light"><svg viewBox="0 0 24 24"><path d="M13 2L5 13.5h6L10 22l9-12.5h-6z"/></svg></button>
+    <button class="ic" id="zoom" aria-label="Zoom"><b>1×</b></button>
+    <button class="ic" id="pause" aria-label="Stop camera"><svg viewBox="0 0 24 24"><path d="M9 5v14M15 5v14"/></svg></button>
+  </div>
+</main>
+<header class="lift"><svg aria-hidden="true"><use href="#logo"/></svg><h1>enable.id</h1>
+  <button class="ic" id="photo" aria-label="Scan a photo"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="4"/><circle cx="8.5" cy="9.5" r="1.6"/><path d="M4 17l5-4.5 3.5 3 4-4.5 4 4"/></svg></button>
+  <button class="ic" id="more" aria-label="Options"><svg viewBox="0 0 24 24"><path d="M4 8h9M19 8h1M4 16h1M11 16h9"/><circle cx="16" cy="8" r="2.6"/><circle cx="8" cy="16" r="2.6"/></svg></button>
+  <input id="file" type="file" accept="image/*" multiple hidden></header>
 
-<script src="states.js"></script>
+<style>
+#sheet{position:fixed;left:0;right:0;bottom:0;top:66.67%;display:flex;flex-direction:column;background:linear-gradient(#0b112247,#0b112299);-webkit-backdrop-filter:blur(26px) saturate(1.6);backdrop-filter:blur(26px) saturate(1.6);border-radius:28px 28px 0 0;box-shadow:inset 0 1px 0 #ffffff3d,0 -20px 60px #0005;transition:top .38s cubic-bezier(.2,.8,.2,1)}
+#sheet.up{top:calc(70px + var(--t));background:linear-gradient(#0b112299,#0b1122d9)}#sheet.drag{transition:none}
+#grip{height:26px;width:100%;flex:none;display:grid;place-items:center;touch-action:none}#grip::after{content:"";width:42px;height:5px;border-radius:3px;background:#ffffff80}
+#prog{position:absolute;left:28px;right:28px;top:0;height:2px;overflow:hidden}#prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,#125cfb,#0ab778,#feb92c,#ff5e45);transition:width .2s}
+#tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:0 10px 4px;flex:none}
+#tabs button{min-height:46px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:13px;font-weight:500;color:#e3e7f1;transition:color .25s}
+#tabs svg{width:20px;height:20px}#tabs button[aria-pressed=true]{color:var(--c,#fff);font-weight:600}
+#tabs button.hot svg{color:var(--c);filter:drop-shadow(0 0 9px var(--c));transform:scale(1.18)}#tabs svg{transition:transform .25s,filter .25s}
+#q{display:none;margin:4px 20px 6px;height:44px;border:0;border-bottom:1px solid var(--hair);border-radius:0;background:none;padding:0;outline-offset:0}.up #q{display:block}#q::placeholder{color:var(--dim)}
+#list{flex:1;overflow-y:auto;overscroll-behavior:contain;list-style:none;margin:0;padding:0 20px calc(14px + var(--b));-webkit-mask:linear-gradient(#0000,#000 10px);mask:linear-gradient(#0000,#000 10px)}
+#list button{width:100%;display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:14px;align-items:center;text-align:start;padding:11px 0;border-bottom:1px solid var(--hair)}
+#list li:last-child button{border:0}#list svg{width:28px;height:28px;color:var(--c)}
+#list b{display:block;font-size:19px;font-weight:600;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#list small{display:block;font-size:14px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#list time{font-size:13px;color:var(--dim)}
+#list li.new{animation:in .5s cubic-bezier(.2,.9,.2,1)}@keyframes in{from{opacity:0;transform:translateY(-22px) scale(.97)}}
+#none{margin:10px 24px;color:#e3e7f1;max-width:46ch}
+[data-k=code]{--c:var(--code)}[data-k=plate]{--c:var(--plate)}[data-k=doc]{--c:var(--doc)}[data-k=seal]{--c:var(--seal)}
+@media (min-aspect-ratio:1/1){#stage{right:38%;height:100%}#video{transform-origin:31% 50%}#sheet,#sheet.up{left:62%;top:calc(66px + var(--t));border-radius:28px 0 0 0}#q{display:block}#grip{pointer-events:none}#grip::after{display:none}}
+</style>
+<section id="sheet" aria-label="Scans"><div id="prog"><i></i></div>
+  <button id="grip" aria-label="Expand or shrink the list" aria-expanded="false"></button>
+  <div id="tabs"></div>
+  <input id="q" type="search" placeholder="Search scans" aria-label="Search scans" autocomplete="off">
+  <p id="none"></p><ul id="list"></ul></section>
+
+<style>
+dialog{position:fixed;inset:auto 0 0;margin:0 auto;width:min(520px,100%);max-width:none;max-height:88%;overflow-y:auto;border:0;border-radius:28px 28px 0 0;padding:24px 22px calc(18px + var(--b));color:#fff;background:#0d1428bf;-webkit-backdrop-filter:blur(34px) saturate(1.6);backdrop-filter:blur(34px) saturate(1.6);box-shadow:inset 0 1px 0 #ffffff3d}
+dialog[open]{animation:up .34s cubic-bezier(.2,.8,.2,1)}@keyframes up{from{transform:translateY(60px);opacity:0}}
+dialog::backdrop{background:#04071066}
+dialog h2{margin:0;font-size:32px;line-height:1.1;font-weight:600;letter-spacing:-.035em;overflow-wrap:anywhere;user-select:text;-webkit-user-select:text}
+#kind{display:flex;align-items:center;gap:8px;margin:0 0 10px;color:var(--c);font-weight:600}#kind svg{width:22px;height:22px}
+#face{max-width:150px;border-radius:14px;margin-top:14px}
+dl{margin:16px 0 8px}dl div{display:grid;grid-template-columns:8.6em minmax(0,1fr);gap:12px;padding:9px 0;border-top:1px solid var(--hair)}dt{color:var(--dim)}dd{margin:0;font-weight:500;overflow-wrap:anywhere;white-space:pre-wrap;user-select:text;-webkit-user-select:text}
+summary{min-height:44px;display:flex;align-items:center;color:var(--dim);cursor:pointer}pre{margin:0 0 10px;font:13px/1.5 ui-monospace,Menlo,monospace;white-space:pre-wrap;overflow-wrap:anywhere;user-select:text;-webkit-user-select:text}
+.row{display:flex;flex-wrap:wrap;gap:2px 24px;margin-top:8px}.row button{min-height:48px;font-weight:600}.row .end{margin-left:auto}.row .red{color:#ff8a78}
+label{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:52px;border-top:1px solid var(--hair)}
+label input[type=checkbox]{appearance:none;flex:none;width:50px;height:30px;margin:0;border-radius:15px;background:#ffffff38;position:relative;transition:background .2s;cursor:pointer}label input[type=checkbox]::after{content:"";position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .2s}label input:checked{background:#0ab778!important}label input:checked::after{transform:translateX(20px)}
+select,#etext{min-height:44px;border:0;border-bottom:1px solid #ffffff59;border-radius:0;background:none;max-width:62%}option{background:#0d1428}#etext{width:100%;max-width:none;font-size:34px;font-weight:600;text-transform:uppercase;margin-bottom:8px}
+.fine{color:var(--dim);font-size:14px;margin:6px 0 0}
+</style>
+<dialog id="info"><p id="kind"></p><h2></h2><img id="face" alt="Face image stored in the seal" hidden><dl></dl><details><summary>Raw data</summary><pre></pre></details>
+  <div class="row"><button id="iopen">Open link</button><button id="icopy">Copy</button><button id="iedit">Correct</button><button id="idel" class="red">Delete</button><button id="iclose" class="end">Done</button></div></dialog>
+<dialog id="edit"><form method="dialog"><h2 style="font-size:22px;margin-bottom:12px">Correct plate</h2><input id="etext" aria-label="Number" maxlength="14" autocapitalize="characters" autocomplete="off" spellcheck="false"><label>Country<select id="ecountry"></select></label><div class="row"><button value="no" formnovalidate>Cancel</button><button value="yes" class="end">Save</button></div></form></dialog>
+<dialog id="opt"><form method="dialog"><h2 style="margin-bottom:14px">Options</h2>
+  <label>Beep on a new scan<input id="sound" type="checkbox"></label>
+  <label>Keep ID documents after closing<input id="keepdocs" type="checkbox"></label>
+  <label>Delete scans after<select id="keep"><option value="0">Never</option><option value="1">1 day</option><option value="7">7 days</option><option value="30">30 days</option></select></label>
+  <p class="fine">Pictures are read on this device and never uploaded. Unless you switch it on, passports, ID cards and seals disappear when you close the page. Seals are decoded, but their signature is not verified.</p>
+  <div class="row"><button type="button" id="csv">Export CSV</button><button type="button" id="clear" class="red">Clear all</button><button class="end">Done</button></div></form></dialog>
+
+<script src="parse.js"></script><script src="plates.js"></script><script src="mrzfind.js"></script>
 <script type="module">{
-const $ = id => document.getElementById(id);
-const video = $('video'), still = $('still'), over = $('over');
-const SMALL = 'This plate is small in the picture. Move closer or zoom in to read the state.';
+const $ = id => document.getElementById(id), video = $('video'), over = $('over'), stage = $('stage');
+const KIND = { code: ['Codes', '#4c86ff'], plate: ['Plates', '#feb92c'], doc: ['IDs', '#ff6d56'], seal: ['Seals', '#1ccf8c'] };
+const el = (t, p, ...k) => { const e = Object.assign(document.createElement(t), p); e.append(...k); return e; };
+const glyph = k => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), u = document.createElementNS(s.namespaceURI, 'use'); u.setAttribute('href', '#s-' + k); s.setAttribute('class', 'g'); s.setAttribute('aria-hidden', 'true'); s.append(u); return s; };
+let said = 0; const say = t => { if ($('say').textContent !== t) $('say').textContent = t; said = Date.now(); };
 
-/* ---------- engine ---------- */
-let jobs = 0, ready = false; const waiting = new Map();
-const engine = new Worker('worker.js', { type: 'module' });
-const ask = (type, data, transfer) => new Promise((ok, no) => {
-  const id = ++jobs; waiting.set(id, [ok, no]); engine.postMessage({ type, id, ...data }, transfer || []);
-});
-const broken = m => { $('load').textContent = `The plate reader could not start (${m}). Check your connection and reload. It needs iOS 16.4 or later, or a current Chrome.`; $('bar').hidden = true; };
-engine.onerror = e => { if (!ready) broken(e.message || 'browser not supported'); };
-engine.onmessage = ({ data: d }) => {
-  if (d.type === 'failed') broken(d.message);
-  else if (d.type === 'ready') {
-    ready = true; $('bar').hidden = true; $('load').textContent = 'Ready. Point the camera at any US plate.';
-    for (const b of ['live', 'shoot', 'pick']) $(b).disabled = false;
-  } else if (d.type === 'result') {
-    const [ok, no] = waiting.get(d.id); waiting.delete(d.id); d.error ? no(new Error(d.error)) : ok(d.value);
-  }
-};
-const FILES = [['ort.wasm', 14239897], ['platefind.onnx', 4026289], ['plateread.onnx', 2769404], ['textfind.onnx', 1258129], ['textread.onnx', 4517763]];
-const total = FILES.reduce((a, f) => a + f[1], 0); let got = 0;
-Promise.all(FILES.map(async ([name]) => {
-  const r = await fetch(name); if (!r.ok) throw new Error(`${name} did not load, ${r.status}`);
+/* ═══ Engines: two workers, loaded in order of size ═══ */
+function worker(file, opt) {
+  const w = new Worker(file, opt), wait = new Map(); let id = 0;
+  return { w, on: null, ask: (d, tr) => new Promise((ok, no) => { wait.set(++id, [ok, no]); w.postMessage({ id, ...d }, tr || []); }),
+    take: ({ data: d }) => { const p = wait.get(d.id); if (!p) return false; wait.delete(d.id); d.error ? p[1](Error(d.error)) : p[0](d.value); return true; } };
+}
+const codes = worker('codes.js'), eyes = worker('engine.js', { type: 'module' });
+let codesUp = false, eyesUp = false, trouble = '';
+const fail = (what, e) => { trouble = what + ' did not load. Check the connection and reload (needs iOS 16.4 or later).'; say(trouble); console.error(what, e); };
+const SIZE = { 'zx.wasm': 940931, 'ort.wasm': 14239897, 'platefind.onnx': 4026289, 'plateread.onnx': 2769404, 'textfind.onnx': 1258129, 'textread.onnx': 4537008 };
+const total = Object.values(SIZE).reduce((a, b) => a + b); let got = 0;
+async function grab(name) {
+  const r = await fetch(name); if (!r.ok) throw Error(name + ' ' + r.status);
   const parts = [], rd = r.body.getReader();
-  for (;;) {
-    const { done, value } = await rd.read(); if (done) break;
-    parts.push(value); got += value.length;
-    $('bar').firstElementChild.style.width = 100 * got / total + '%';
-    $('load').textContent = got < total ? `Loading the plate reader: ${(got / 1e6).toFixed(0)} of ${(total / 1e6).toFixed(0)} MB` : 'Starting the plate reader…';
-  }
+  for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); got += value.length; $('prog').firstChild.style.width = 100 * got / total + '%'; if (!eyesUp && !trouble) say((codesUp ? 'Codes ready. Loading plates and IDs ' : 'Loading ') + Math.min(99, 100 * got / total | 0) + '%'); }
   return new Uint8Array(await new Blob(parts).arrayBuffer());
-})).then(bytes => engine.postMessage({ type: 'files', bytes }, bytes.map(b => b.buffer)), e => broken(e.message));
-const say = t => { $('msg').hidden = !t; if ($('msg').textContent !== t) $('msg').textContent = t; };
+}
+codes.w.onmessage = e => { if (e.data.ready) codesUp = true; else codes.take(e); }; codes.w.onerror = e => fail('The code reader', e.message);
+eyes.w.onmessage = e => { const d = e.data; if (d.type === 'ready') { eyesUp = true; $('prog').hidden = true; say(live ? 'Looking' : 'Ready'); } else if (d.type === 'failed') fail('The plate and ID reader', d.message); else eyes.take(e); };
+eyes.w.onerror = e => fail('The plate and ID reader', e.message);
+grab('zx.wasm').then(b => codes.w.postMessage({ wasm: b.buffer }, [b.buffer]), e => fail('The code reader', e))
+  .then(() => Promise.all(Object.keys(SIZE).slice(1).map(grab))).then(b => eyes.w.postMessage({ type: 'files', bytes: b }, b.map(x => x.buffer)), e => fail('The plate and ID reader', e));
 
-/* ---------- saved list ---------- */
-const KEY = 'us-plates-v1'; let saved = [], cur = null;
-try { saved = JSON.parse(localStorage.getItem(KEY)) || []; } catch {}
-const store = () => { try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch {} };
-const el = (tag, props, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
-function drawList() {
-  $('none').hidden = !!saved.length; $('tools').hidden = !saved.length;
-  $('list').replaceChildren(...saved.map(p => el('li', {},
-    el('button', { className: 'open', onclick: () => { show(p); $('result').scrollIntoView({ block: 'nearest' }); } },
-      el('b', { textContent: p.n }),
-      el('span', {}, STATE_NAME[p.s] ? STATE_NAME[p.s] + (p.guess ? ' (likely)' : '') : 'State not read',
-        el('small', { textContent: new Date(p.t).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }) }))),
-    el('button', { className: 'del', textContent: 'Remove', ariaLabel: 'Remove ' + p.n, onclick: () => { saved = saved.filter(q => q !== p); if (cur === p) cur = null; store(); drawList(); } }))));
+/* ═══ Results. Same storage as ScannerAllinOne, so earlier scans show up here ═══ */
+const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
+const put = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+let opt = { sound: true, keepdocs: false, keep: '0', ...load('saio-options', {}) }, log = load('saio-results', []), tab = 'all', fresh = null, sureClear = 0;
+const prune = () => { const d = +opt.keep; if (d) log = log.filter(e => Date.now() - e.last < d * 864e5); };
+const commit = () => { put('saio-results', log.filter(e => opt.keepdocs || !['doc', 'seal'].includes(e.kind)).slice(0, 2000)); draw(); };
+const keyOf = x => x.kind + '|' + (x.kind === 'doc' ? x.fields.find(f => /no\.$/.test(f[0]))?.[1] || x.raw : x.raw);
+const where = e => e.country !== undefined ? (flag(e.country) + ' ' + placeName(e)).trim() : e.name || e.type;
+const when = t => { const s = (Date.now() - t) / 1000; return s < 60 ? 'now' : s < 3600 ? (s / 60 | 0) + ' min' : new Date(t).toDateString() === new Date().toDateString() ? new Date(t).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : new Date(t).toLocaleDateString([], { day: 'numeric', month: 'short' }); };
+function draw() {
+  const q = $('q').value.toLowerCase().replace(/\s/g, ''), list = log.filter(e => (tab === 'all' || e.kind === tab) && (!q || [e.title, where(e), e.type, e.raw, ...(e.fields || []).flat()].join('|').toLowerCase().replace(/\s/g, '').includes(q)));
+  if (!$('tabs').childNodes.length) for (const k of ['all', ...Object.keys(KIND)]) { const b = el('button', { onclick: () => { tab = k; draw(); } }); b.dataset.k = k; if (k === 'all') { b.append(el('span')); b.style.justifyContent = 'flex-end'; b.style.paddingBottom = '4px'; } else b.append(glyph(k), el('span')); $('tabs').append(b); }
+  for (const b of $('tabs').children) { const k = b.dataset.k, n = k === 'all' ? log.length : log.filter(e => e.kind === k).length; b.lastChild.textContent = (k === 'all' ? 'All' : KIND[k][0]) + (n ? ' ' + n : ''); b.setAttribute('aria-pressed', tab === k); }
+  $('list').replaceChildren(...list.slice(0, 150).map(e => { const b = el('button', { onclick: () => show(e) }, glyph(e.kind), el('span', {}, el('b', { textContent: e.title }), el('small', { textContent: e.kind === 'plate' ? where(e) : e.type })), el('time', { textContent: when(e.last) })); const li = el('li', { className: e === fresh ? 'new' : '' }, b); li.dataset.k = e.kind; return li; })); fresh = null;
+  $('none').hidden = !!list.length; $('none').textContent = log.length ? 'Nothing matches.' : 'Scans appear here by themselves. Nothing to choose, nothing to press.';
 }
-$('state').append(new Option('Choose state', ''), ...STATES.map(s => new Option(s[1], s[0])));
+let ac; function beep() { navigator.vibrate?.(40); if (!opt.sound || !ac) return; const t = ac.currentTime; [880, 1320].forEach((f, i) => { const o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = f; g.gain.setValueAtTime(0, t + i * .07); g.gain.linearRampToValueAtTime(.13, t + i * .07 + .01); g.gain.exponentialRampToValueAtTime(.001, t + i * .07 + .16); o.connect(g).connect(ac.destination); o.start(t + i * .07); o.stop(t + i * .07 + .18); }); }
+function add(x) {
+  const now = Date.now(), k = keyOf(x), old = log.find(e => keyOf(e) === k || (x.kind === 'plate' && e.kind === 'plate' && e.was === x.raw));
+  if (old) { if (now - old.last > 3e4) { old.seen = (old.seen || 1) + 1; beep(); } const moved = log[0] !== old, stale = now - old.last > 5e3; old.last = now;
+    if (x.kind === 'plate' && !old.fixed && ((x.sure && !old.sure) || (!old.part && x.part && x.country === old.country) || old.country === undefined || x.conf > old.conf + .05)) Object.assign(old, x); else if (!moved && !stale) return old;
+    if (moved) log = [old, ...log.filter(e => e !== old)]; commit(); return old; }
+  const e = { id: now + '-' + Math.random().toString(36).slice(2, 7), ...x, first: now, last: now, seen: 1 }; log.unshift(e); fresh = e; beep(); commit(); return e;
+}
+function plateItem(sum, n, regionSum, words, lines) { const d = decode(sum, n); return { kind: 'plate', type: 'Number plate', ...place(d.text, regionSum.map(v => v / n), words, lines), conf: d.conf, doubts: d.doubts }; }
 
-function show(p) {
-  cur = p; $('num').value = p.n; $('state').value = p.s || ''; $('copy').disabled = !p.n;
-  $('how').textContent = p.edited ? 'Edited by you.' : (p.conf >= .9 ? 'Clear read' : p.conf >= .6 ? 'Fair read, check it' : 'Unsure, check every character')
-    + ` (${Math.round(p.conf * 100)}% on the weakest character). `
-    + (!p.s ? SMALL : p.guess ? `${STATE_NAME[p.s]} is a guess from the number pattern.` : 'State read from the plate.');
-  const d = p.edited ? [] : (p.doubts || []);
-  $('doubt').hidden = !d.length;
-  $('doubt').textContent = d.map(x => `Character ${x.at}: ${x.ch}` + (x.alt === '_' ? ', or nothing there' : `, or possibly ${x.alt}`)).join('. ') + (d.length ? '.' : '');
+/* ═══ Detail, correcting, options ═══ */
+let open = null;
+function plateFields(e) {
+  const f = [['Country', e.country ? country(e.country) + (e.sure ? '' : ', likely') : 'Not recognised'], ['Region', e.part], ['Could be', (e.maybe || []).map(country).join(', ')]];
+  if (e.fixed) f.push(['Corrected', 'By hand']); else { f.push(['Certainty', Math.round(e.conf * 100) + '% on the weakest character']); if (e.doubts?.length) f.push(['Check', e.doubts.map(d => `character ${d.at}, ${d.ch}` + (d.alt === '_' ? '' : ' or ' + d.alt)).join('\n')]); if (e.note) f.push(['Note', e.note]); }
+  return f.filter(x => x[1]);
 }
-function keep(p) {
-  const old = saved.find(q => q.n === p.n && Date.now() - q.t < 6e5);
-  if (old) {
-    old.t = Date.now();
-    if (!old.edited) { if (p.s && (!p.guess || !old.s)) { old.s = p.s; old.guess = p.guess; } old.conf = Math.max(old.conf, p.conf); if (p.conf >= old.conf) old.doubts = p.doubts; }
-    saved = [old, ...saved.filter(q => q !== old)]; p = old;
-  } else { saved.unshift(p); saved.length = Math.min(saved.length, 300); navigator.vibrate?.(60); }
-  store(); drawList(); show(p); return p;
+const fieldsOf = e => e.kind === 'plate' && e.country !== undefined ? plateFields(e) : e.fields;
+function show(e) {
+  open = e; const d = $('info'); d.dataset.k = e.kind; $('kind').replaceChildren(glyph(e.kind), e.type); d.querySelector('h2').textContent = e.title;
+  $('face').hidden = !e.face; e.face ? $('face').src = e.face : $('face').removeAttribute('src');
+  d.querySelector('dl').replaceChildren(...[...fieldsOf(e), ['First read', new Date(e.first).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })], ...(e.seen > 1 ? [['Seen', e.seen + ' times']] : [])].map(([k, v]) => el('div', {}, el('dt', { textContent: k }), el('dd', { textContent: v }))));
+  d.querySelector('pre').textContent = e.raw; d.querySelector('details').open = false; d.querySelector('details').hidden = e.kind === 'plate';
+  $('iopen').hidden = !(e.url && /^https?:/i.test(e.url)); $('iedit').hidden = e.kind !== 'plate'; $('idel').textContent = 'Delete'; if (!d.open) d.showModal();
 }
-function edited() {
-  const n = $('num').value.toUpperCase().replace(/[^A-Z0-9]/g, '');
-  if (!cur) { if (!n) return; cur = { n, s: '', t: Date.now(), conf: 1 }; saved.unshift(cur); }
-  cur.n = n || cur.n; cur.s = $('state').value; cur.guess = false; cur.edited = true;
-  store(); drawList(); show(cur);
-}
-$('num').addEventListener('change', edited); $('state').addEventListener('change', edited);
-$('num').addEventListener('keydown', e => e.key === 'Enter' && e.target.blur());
-const flash = (b, t) => { const o = b.dataset.o ||= b.textContent; b.textContent = t; clearTimeout(b.h); b.h = setTimeout(() => b.textContent = o, 1800); };
-const copy = (b, t) => navigator.clipboard.writeText(t).then(() => flash(b, 'Copied'), () => flash(b, 'Copy blocked'));
-$('copy').onclick = () => cur && copy($('copy'), (cur.s ? cur.s + ' ' : '') + cur.n);
-$('all').onclick = () => copy($('all'), ['plate,state,scanned', ...saved.map(p => [p.n, p.s, new Date(p.t).toISOString()].join())].join('\n'));
-let sure = 0;
-$('clear').onclick = () => { if (Date.now() - sure > 2500) { sure = Date.now(); return flash($('clear'), 'Tap again to clear'); } sure = 0; saved = []; cur = null; store(); drawList(); };
-
-/* ---------- drawing over the picture ---------- */
-function outline(boxes, W, H, cover) {
-  const w = over.clientWidth, h = over.clientHeight, r = Math.min(3, devicePixelRatio || 1);
-  over.width = w * r; over.height = h * r; const g = over.getContext('2d'); g.scale(r, r);
-  if (!boxes.length) return;
-  const k = (cover ? Math.max : Math.min)(w / W, h / H), ox = (w - W * k) / 2, oy = (h - H * k) / 2;
-  for (const { box: b, label } of boxes) {
-    const x = b[0] * k + ox - 5, y = b[1] * k + oy - 5, bw = (b[2] - b[0]) * k + 10, bh = (b[3] - b[1]) * k + 10;
-    g.lineWidth = 6; g.strokeStyle = '#0a1430'; g.strokeRect(x, y, bw, bh); g.lineWidth = 3; g.strokeStyle = '#fff'; g.strokeRect(x, y, bw, bh);
-    if (label) {
-      g.font = '700 20px "Barlow Condensed",sans-serif'; const tw = g.measureText(label).width + 14, tx = Math.max(4, Math.min(x, w - tw - 4)), ty = y > 32 ? y - 29 : y + bh + 3;
-      g.fillStyle = '#fff'; g.fillRect(tx, ty, tw, 26); g.fillStyle = '#17449e'; g.fillText(label, tx + 7, ty + 20);
-    }
-  }
-}
-const finish = (d, votes) => {
-  const s = votes[0]?.[0] || '', guess = !s && stateFromPattern(d.text);
-  return { n: d.text, s: s || guess || '', guess: !!guess, conf: d.conf, doubts: d.doubts, t: Date.now() };
+$('iclose').onclick = () => $('info').close();
+for (const d of document.querySelectorAll('dialog')) d.addEventListener('click', e => { if (e.target === d && e.clientY < d.getBoundingClientRect().top) d.close(); });
+$('iopen').onclick = () => { const a = el('a', { href: open.url, target: '_blank', rel: 'noopener' }); document.body.append(a); a.click(); a.remove(); };
+$('icopy').onclick = () => navigator.clipboard.writeText(open.kind === 'code' ? open.raw : open.kind === 'plate' ? open.title : fieldsOf(open).map(f => f.join(': ')).join('\n')).then(() => 'Copied', () => 'Copy blocked').then(t => { $('icopy').textContent = t; setTimeout(() => $('icopy').textContent = 'Copy', 1500); });
+$('idel').onclick = () => { log = log.filter(e => e !== open); $('info').close(); commit(); };
+$('ecountry').append(new Option('Not known', ''), ...WORLD.map(c => [country(c), c]).sort((a, b) => a[0].localeCompare(b[0])).map(c => new Option(...c)));
+$('iedit').onclick = () => { $('info').close(); $('etext').value = open.title; $('ecountry').value = open.country || ''; $('edit').returnValue = ''; $('edit').showModal(); };
+$('edit').onclose = () => { const v = $('etext').value.toUpperCase().replace(/[^\p{L}\d -]/gu, '').trim(), c = $('ecountry').value; if ($('edit').returnValue !== 'yes' || !v) return; const raw = v.replace(/[ -]/g, ''); Object.assign(open, { was: open.was || open.raw, title: v, raw, part: c === open.country ? open.part : c === 'CH' ? CANTON[raw.slice(0, 2)] || '' : '', country: c, sure: !!c, maybe: [], fixed: true }); commit(); };
+$('sound').checked = opt.sound; $('keepdocs').checked = opt.keepdocs; $('keep').value = opt.keep;
+$('opt').addEventListener('change', () => { opt = { sound: $('sound').checked, keepdocs: $('keepdocs').checked, keep: $('keep').value }; put('saio-options', opt); prune(); commit(); });
+$('more').onclick = () => { sureClear = 0; $('clear').textContent = 'Clear all'; $('opt').showModal(); };
+$('clear').onclick = () => { if (!sureClear) { sureClear = 1; $('clear').textContent = 'Tap again to clear'; return; } log = []; commit(); $('opt').close(); };
+$('csv').onclick = async () => {
+  $('opt').close(); if (!log.length) return say('Nothing to export yet');
+  const q = s => { s = String(s ?? ''); if (/^[=+@\-\t]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; };
+  const text = '\ufeffType,Result,Details,Raw data,First read,Last read,Times\r\n' + log.map(e => [e.type, e.title, fieldsOf(e).map(f => f.join(': ')).join('; '), e.raw, new Date(e.first).toISOString(), new Date(e.last).toISOString(), e.seen].map(q).join()).join('\r\n'), name = 'scans.csv';
+  if (window.claude?.use) { const d = await claude.use('downloads'); if (d) try { await d.save({ filename: name, data: text }); return; } catch { return say('Export cancelled'); } }
+  const f = new File([text], name, { type: 'text/csv' });
+  if (navigator.canShare?.({ files: [f] })) try { return await navigator.share({ files: [f] }); } catch (e) { if (e.name === 'AbortError') return; }
+  const a = el('a', { href: URL.createObjectURL(f), download: name }); a.click();
 };
+$('q').oninput = draw;
+{ const s = $('sheet'), g = $('grip'); let y0 = null, h0, moved; const set = up => { s.style.top = ''; s.classList.toggle('up', up); g.setAttribute('aria-expanded', up); if (!up && $('q').value) { $('q').value = ''; draw(); } };
+  g.onpointerdown = e => { y0 = e.clientY; h0 = s.offsetTop; moved = 0; g.setPointerCapture(e.pointerId); };
+  g.onpointermove = e => { if (y0 === null) return; moved = e.clientY - y0; if (Math.abs(moved) > 4) { s.classList.add('drag'); s.style.top = Math.max(60, Math.min(innerHeight * .8, h0 + moved)) + 'px'; } };
+  g.onpointerup = g.onpointercancel = () => { if (y0 === null) return; y0 = null; s.classList.remove('drag'); if (Math.abs(moved) > 4) set(moved < 0); };
+  g.onclick = () => { if (Math.abs(moved || 0) <= 4) set(!s.classList.contains('up')); moved = 0; }; }
 
-/* ---------- photos ---------- */
-$('shoot').onclick = () => { stop(); $('fshoot').click(); }; $('pick').onclick = () => { stop(); $('fpick').click(); };
-for (const f of ['fshoot', 'fpick']) $(f).onchange = async e => {
-  const files = [...e.target.files]; e.target.value = '';
-  for (const file of files) await photo(file);
-};
-async function photo(file) {
-  stop(); const url = URL.createObjectURL(file), im = new Image(); im.src = url;
-  try { await im.decode(); } catch { URL.revokeObjectURL(url); say('This file could not be opened as a photo.'); return; }
-  const k = Math.min(1, 2200 / Math.max(im.naturalWidth, im.naturalHeight)), W = Math.round(im.naturalWidth * k), H = Math.round(im.naturalHeight * k);
-  const c = el('canvas', { width: W, height: H }), g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(im, 0, 0, W, H); URL.revokeObjectURL(url);
-  still.width = W; still.height = H; still.style.objectFit = 'contain'; still.getContext('2d').drawImage(c, 0, 0);
-  $('idle').hidden = true; still.hidden = false; outline([], W, H); say('Looking for plates…');
-  const img = g.getImageData(0, 0, W, H);
-  try {
-    const found = (await ask('plates', { img, photo: true })).map(b => ({ ...b, d: decode(b.probs, 1) })).filter(b => b.d.text.length > 1);
-    if (!found.length) { say('No plate found. Get closer and keep the whole plate in the picture.'); return; }
-    outline(found.map(b => ({ box: b.box, label: b.d.text })), W, H); say('Reading the state…');
-    // smallest first, so the most prominent plate ends up on top
-    for (const b of found.reverse()) keep(finish(b.d, stateVotes(await ask('text', { img, box: b.box }), b.d.text)));
-    say(found.length > 1 ? `${found.length} plates read. All are in the list.` : 'Plate read.');
-  } catch (err) { say('This photo could not be read. Try another one.'); console.error(err); }
+/* ═══ Overlay: one reticle that glides onto whatever was recognised ═══ */
+let live = false, map = { k: 1, x: 0, y: 0 }, seen = {}, ret = null; // seen[kind] = {boxes, t, label}
+const spot = (kind, boxes, label) => { seen[kind] = { boxes, label, t: Date.now(), hold: !live }; };
+function paint() {
+  requestAnimationFrame(paint); const W = innerWidth, H = innerHeight, r = Math.min(3, devicePixelRatio || 1), now = Date.now();
+  if (over.width !== Math.round(W * r) || over.height !== Math.round(H * r)) { over.width = W * r; over.height = H * r; }
+  const g = over.getContext('2d'); g.setTransform(r, 0, 0, r, 0, 0); g.clearRect(0, 0, W, H); const all = [];
+  for (const k in seen) { const s = seen[k], a = s.hold ? 1 : 1 - Math.max(0, now - s.t - 450) / 250; if (a <= 0) { delete seen[k]; continue; } for (const b of s.boxes) all.push({ k, a, x: b.x * map.k + map.x - 9, y: b.y * map.k + map.y - 9, w: b.w * map.k + 18, h: b.h * map.k + 18, label: b.label || s.label }); }
+  for (const b of $('tabs').children) b.classList.toggle('hot', !!seen[b.dataset.k]);
+  if (!live && !all.length) { ret = null; return; }
+  const z = stage.getBoundingClientRect(), side = Math.min(z.width * .7, z.height * .5), idle = { x: z.left + (z.width - side) / 2, y: z.top + z.height * .54 - side / 2, w: side, h: side, a: .55, c: '#ffffff' };
+  const goal = all[0] ? { ...all[0], c: KIND[all[0].k][1] } : idle, e = .24; ret ||= { ...idle };
+  for (const p of ['x', 'y', 'w', 'h', 'a']) ret[p] += (goal[p] - ret[p]) * e; ret.c = goal.c;
+  const bracket = (b, c, a) => { const l = Math.min(b.w, b.h) * .28, q = Math.min(16, l); g.globalAlpha = a; g.lineCap = g.lineJoin = 'round'; for (const [col, w] of [['#00000066', 7], [c, 4]]) { g.strokeStyle = col; g.lineWidth = w; g.beginPath(); for (const [x, y, i, j] of [[b.x, b.y, 1, 1], [b.x + b.w, b.y, -1, 1], [b.x, b.y + b.h, 1, -1], [b.x + b.w, b.y + b.h, -1, -1]]) { g.moveTo(x + i * l, y); g.lineTo(x + i * q, y); g.quadraticCurveTo(x, y, x, y + j * q); g.lineTo(x, y + j * l); } g.stroke(); } g.globalAlpha = 1; };
+  bracket(ret, ret.c, ret.a); all.slice(1).forEach(b => bracket(b, KIND[b.k][1], b.a));
+  g.font = '600 20px Geist,"Helvetica Neue",Arial,sans-serif'; g.textAlign = 'center'; g.shadowColor = '#000'; g.shadowBlur = 10;
+  all.forEach((b, i) => { if (!b.label) return; const q = i ? b : ret, t = b.label.length > 30 ? b.label.slice(0, 29) + '…' : b.label, tw = g.measureText(t).width / 2 + 10, x = Math.max(tw, Math.min(W - tw, q.x + q.w / 2)), y = q.y - 14 < 74 ? q.y + q.h + 28 : q.y - 14; g.globalAlpha = b.a; g.fillStyle = '#fff'; g.fillText(t, x, y); g.fillText(t, x, y); }); g.globalAlpha = 1; g.shadowBlur = 0;
 }
+requestAnimationFrame(paint);
 
-/* ---------- live scan ---------- */
-let stream = null, run = 0, zoom = 1;
-$('live').onclick = () => stream ? stop() : start();
+/* ═══ Readers ═══ */
+const cut = document.createElement('canvas'), cctx = cut.getContext('2d', { willReadFrequently: true });
+function crop(src, r, max) { const s = Math.min(1, max / Math.max(r.w, r.h)); const w = Math.round(r.w * s), h = Math.round(r.h * s); if (cut.width !== w || cut.height !== h) { cut.width = w; cut.height = h; } cctx.drawImage(src, r.x, r.y, r.w, r.h, 0, 0, w, h); return { img: cctx.getImageData(0, 0, w, h), s }; }
+const abs = (b, r, s) => ({ x: b[0] / s + r.x, y: b[1] / s + r.y, w: (b[2] - b[0]) / s, h: (b[3] - b[1]) / s });
+async function readCodes(img, r, s) { // -> [{hit, box}]
+  const w = img.width, h = img.height, rs = await codes.ask({ buf: img.data.buffer, w, h }, [img.data.buffer]);
+  return rs.map(hit => { const p = hit.position, P = p && [p.topLeft, p.topRight, p.bottomLeft, p.bottomRight]; if (!P) return { hit }; const X = P.map(q => q.x), Y = P.map(q => q.y); return { hit, box: abs([Math.min(...X), Math.min(...Y), Math.max(...X), Math.max(...Y)], r, s) }; });
+}
+async function readMrz(src, hit) { // one array of characters per line, null where unreadable
+  const out = [];
+  for (const l of hit.lines) { const row = Array(l.n).fill('<'), solid = l.cells.filter(c => !c.fill); if (solid.length < 2) return null; solid.forEach(c => row[c.i] = null);
+    const s = strip(src, [solid.map(c => c.b)]), c = s.canvas, got = await eyes.ask({ type: 'line', img: c.getContext('2d').getImageData(0, 0, c.width, c.height) });
+    if (got.length === solid.length) solid.forEach((q, i) => row[q.i] = got[i].ch);
+    else for (const y of got) { let b = 0; s.mid.forEach((m, i) => { if (Math.abs(m - y.x) < Math.abs(s.mid[b] - y.x)) b = i; }); if (Math.abs(s.mid[b] - y.x) < 26) row[solid[b].i] = y.ch; }
+    // A second, closer look at single characters that were missed
+    for (const i of solid.map((q, i) => i).filter(i => !row[solid[i].i]).slice(0, 4)) { const from = Math.max(0, i - 2), near = solid.slice(from, i + 3), s2 = strip(src, [near.map(q => q.b)]), c2 = s2.canvas, g2 = await eyes.ask({ type: 'line', img: c2.getContext('2d').getImageData(0, 0, c2.width, c2.height) }), hit = g2.filter(y => Math.abs(y.x - s2.mid[i - from]) < 26).sort((a, b) => b.p - a.p)[0]; if (hit) row[solid[i].i] = hit.ch; }
+    out.push(row); }
+  return out;
+}
+let pool = null;
+function voteMrz(rows, need) { const key = rows.map(r => r.length).join(), now = Date.now(); if (!pool || pool.key !== key || now - pool.t > 4000) pool = { key, n: 0, v: rows.map(r => r.map(() => ({}))) }; pool.t = now; pool.n++;
+  rows.forEach((r, i) => r.forEach((c, j) => { if (c) pool.v[i][j][c] = (pool.v[i][j][c] || 0) + 1; }));
+  const one = rows.map(r => r.map(c => c || '?').join('')), all = pool.v.map(r => r.map(o => Object.entries(o).sort((a, b) => b[1] - a[1])[0]?.[0] || '?').join(''));
+  for (const t of [all, one]) { if (t.some(l => l.includes('?'))) continue; const m = mrz(t); if (m?.valid) { pool.hits = (pool.hits || 0) + 1; if (pool.hits >= (m.weak ? 3 : need)) { pool = null; return m; } return null; } } if (pool.n > 25) pool = null; return null; }
+// The digits printed under a barcode are not a number plate
+const onCode = (b, list) => list.some(q => { const m = Math.max(q.h * .6, b.h); return q.x < b.x + b.w && b.x < q.x + q.w && q.y - m < b.y + b.h && b.y < q.y + q.h + m; });
+const trust = new Map(), CHECKED = /^(QRCode|MicroQRCode|rMQRCode|DataMatrix|Aztec|PDF417|MaxiCode|EAN-13|EAN-8|UPC-A|Code128)$/;
+async function gotCode(r, sure) { const k = r.format + r.text, now = Date.now(); if (!sure && !CHECKED.test(r.format)) { const l = trust.get(k); if (trust.size > 200) trust.clear(); trust.set(k, now); if (!l || now - l > 3000 || r.text.length < 3) return null; } const x = await code(r); add(x); return x; }
+const apart = (a, b) => { let p = [...Array(b.length + 1).keys()]; for (let i = 1; i <= a.length; i++) { const r = [i]; for (let j = 1; j <= b.length; j++) r[j] = Math.min(p[j] + 1, r[j - 1] + 1, p[j - 1] + (a[i - 1] !== b[j - 1])); p = r; } return p[b.length]; };
+
+/* ═══ Live camera ═══ */
+let stream = null, run = 0, digital = 1, codeAt = 0, codeBoxes = [], mrzAt = 0;
+$('go').onclick = () => start(); $('pause').onclick = () => stop();
 async function start() {
-  const mine = ++run; $('live').disabled = true;
+  const mine = ++run; try { ac ??= new (self.AudioContext || self.webkitAudioContext)(); ac.resume(); } catch {}
   try {
-    if (!navigator.mediaDevices?.getUserMedia) throw new Error('none');
+    if (!navigator.mediaDevices?.getUserMedia) throw Error('none');
     const s = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } } });
     if (mine !== run) return s.getTracks().forEach(t => t.stop());
-    stream = s; video.srcObject = s; still.hidden = true; $('idle').hidden = true; video.hidden = false; $('cam').hidden = false;
-    await video.play();
-    const track = s.getVideoTracks()[0]; track.onended = stop;
-    $('torch').hidden = !track.getCapabilities?.().torch; $('torch').setAttribute('aria-pressed', false);
-    $('live').textContent = 'Stop live scan'; say('Point at a plate'); loop(mine);
-  } catch (e) {
-    stop();
-    say(e.name === 'NotFoundError' ? 'No camera found. Choose a photo instead.'
-      : 'Live camera is not available here. Tap Take photo, or open this page in Safari or Chrome and allow the camera.');
-  } finally { $('live').disabled = !ready; }
+    stream = s; video.srcObject = s; video.hidden = false; try { await video.play(); } catch {} if (mine !== run) return;
+  } catch (e) { stop(); $('msg').textContent = e.name === 'NotFoundError' ? 'No camera found. Use the picture button at the top to scan a photo.' : 'The camera is not available here. Open this page in Safari or Chrome and allow the camera, or use the picture button at the top.'; return; }
+  live = true; seen = {}; $('still').hidden = $('hello').hidden = $('back').hidden = true; $('tools').hidden = false; if (eyesUp) say('Looking');
+  const tr = stream.getVideoTracks()[0], cap = tr.getCapabilities?.() || {}; tr.onended = () => stop(); $('torch').hidden = !cap.torch; $('torch').setAttribute('aria-pressed', 'false');
+  $('torch').onclick = async () => { const on = $('torch').getAttribute('aria-pressed') !== 'true'; try { await tr.applyConstraints({ advanced: [{ torch: on }] }); $('torch').setAttribute('aria-pressed', on); } catch {} };
+  const soft = !(cap.zoom && cap.zoom.max >= 2), base = Math.max(1, cap.zoom?.min || 1); let z = 1; digital = 1; video.style.transform = ''; $('zoom').firstChild.textContent = '1×';
+  $('zoom').onclick = async () => { z = z % 3 + 1; if (soft) { digital = z; video.style.transform = z > 1 ? `scale(${z})` : ''; } else try { await tr.applyConstraints({ advanced: [{ zoom: Math.min(cap.zoom.max, base * z) }] }); } catch {} $('zoom').firstChild.textContent = z + '×'; };
+  try { await navigator.wakeLock?.request('screen'); } catch {}
+  lookCodes(mine); look(mine);
 }
-function stop() {
-  run++; if (stream) { stream.getTracks().forEach(t => { t.onended = null; t.stop(); }); say(''); $('idle').hidden = false; }
-  stream = null; video.srcObject = null; video.hidden = true; $('cam').hidden = true; $('live').textContent = 'Start live scan'; outline([], 1, 1);
-  zoom = 1; video.style.transform = ''; $('zoom').textContent = '1×';
+function stop() { run++; live = false; stream?.getTracks().forEach(t => { t.onended = null; t.stop(); }); stream = null; video.srcObject = null; video.hidden = $('tools').hidden = true; if ($('still').hidden) { seen = {}; $('hello').hidden = $('back').hidden = false; } if (!trouble) say(eyesUp ? '' : $('say').textContent); }
+document.addEventListener('visibilitychange', () => { if (document.hidden) { if (live) { stop(); stop.auto = true; } } else if (stop.auto) { stop.auto = false; start(); } });
+addEventListener('pagehide', () => live && stop());
+function region() { // the part of the camera picture that is visible above the list, in camera pixels
+  const vw = video.videoWidth, vh = video.videoHeight, W = innerWidth, H = innerHeight, k0 = Math.max(W / vw, H / vh), z = stage.getBoundingClientRect(), side = z.width < W * .9, cx = W * (side ? .31 : .5), cy = H * (side ? .5 : .333);
+  map = { k: k0 * digital, x: cx - (cx - (W - vw * k0) / 2) * digital, y: cy - (cy - (H - vh * k0) / 2) * digital };
+  const x = Math.max(0, (z.left - map.x) / map.k), y = Math.max(0, (z.top - map.y) / map.k); return { x, y, w: Math.min(vw - x, z.width / map.k), h: Math.min(vh - y, z.height / map.k) };
 }
-addEventListener('pagehide', stop); document.addEventListener('visibilitychange', () => document.hidden && stream && stop());
-$('zoom').onclick = () => { zoom = zoom === 1 ? 2 : zoom === 2 ? 3 : 1; $('zoom').textContent = zoom + '×'; video.style.transform = `scale(${zoom})`; };
-$('torch').onclick = async () => {
-  const on = $('torch').getAttribute('aria-pressed') !== 'true';
-  try { await stream.getVideoTracks()[0].applyConstraints({ advanced: [{ torch: on }] }); $('torch').setAttribute('aria-pressed', on); $('torch').textContent = on ? 'Light on' : 'Light'; } catch { $('torch').hidden = true; }
-};
+const nap = ms => new Promise(r => setTimeout(r, ms));
+async function lookCodes(mine) {
+  while (mine === run) { await nap(40); if (!codesUp || !video.videoWidth) { await nap(100); continue; }
+    const r = region(), { img, s } = crop(video, r, 1280);
+    try { const hits = await readCodes(img, r, s); if (mine !== run) return; codeBoxes = hits.map(h => h.box).filter(Boolean); if (hits.length) codeAt = Date.now();
+      const by = { code: [], seal: [], doc: [] }; for (const h of hits) { const x = await gotCode(h.hit); if (h.box) by[x?.kind || 'code'].push({ ...h.box, label: x?.title }); } for (const k in by) if (by[k].length) { spot(k, by[k]); const t = by[k][0].label; if (t) say(t); }
+    } catch (e) { console.error(e); await nap(500); } }
+}
+async function look(mine) {
+  let t = null, misses = 0, tick = 0; const begin = () => ({ sum: new Float32Array(370), reg: new Float32Array(66), n: 0, words: {}, lines: [], looks: 0, last: '', same: 0, item: null });
+  while (mine === run) { await nap(15); if (!eyesUp || !video.videoWidth) { await nap(150); continue; }
+    try { const r = region(), now = Date.now(); if (now - said > 2500 && !trouble) say('Looking');
+      if (tick++ % 2 === 0 || now - mrzAt < 700) { const m = findMrz(video, r.x, r.y, r.w, r.h)[0];
+        if (m) { mrzAt = now; spot('doc', [m.box], ''); say('Reading document, hold steady'); const c = freeze(video, video.videoWidth, video.videoHeight, m.box, m.h * 2.5), own = findMrz(c, 0, 0, c.width, c.height, 1600)[0]; if (own) { const rows = await readMrz(c, own); if (mine !== run) return; const d = rows && voteMrz(rows, 2); if (d) { add(d); spot('doc', [m.box], d.title); say(d.type + ' read'); } } continue; } }
+      if (now - mrzAt < 900) continue;
+      const { img, s } = crop(video, r, 1280), [b] = await eyes.ask({ type: 'plates', img, photo: false }); if (mine !== run) return;
+      const box = b && abs(b.box, r, s), wide = b ? b.box[2] - b.box[0] : 0, inCode = box && Date.now() - codeAt < 1500 && onCode(box, codeBoxes);
+      if (box && (b.box[0] < 3 || b.box[1] < 3 || b.box[2] > img.width - 3 || b.box[3] > img.height - 3)) { spot('plate', [box], ''); say('Get the whole plate in view'); continue; }
+      if (!b || inCode) { if (++misses > 8) t = null; continue; } misses = 0;
+      const one = decode(b.probs, 1); if (one.text.length < 2 || one.conf < .25) { spot('plate', [box], ''); say(wide < 90 ? 'Move closer or zoom in' : 'Hold steady'); continue; }
+      t ||= begin(); if (t.n && apart(one.text, t.last) > 2) t = begin();
+      if (t.n >= 12) { for (let i = 0; i < 370; i++) t.sum[i] *= .75; for (let i = 0; i < 66; i++) t.reg[i] *= .75; t.n *= .75; }
+      b.probs.forEach((v, i) => t.sum[i] += v); b.region.forEach((v, i) => t.reg[i] += v); t.n++;
+      const all = decode(t.sum, t.n); t.same = all.text === t.last ? t.same + 1 : 0; t.last = all.text; const sure = t.n >= 3 && t.same >= 2 && all.conf > .6;
+      spot('plate', [box], t.item?.title || all.text); if (!sure) { say(wide < 90 ? 'Move closer or zoom in' : 'Hold steady'); continue; }
+      if (t.looks < 10 && wide >= 80 && !Object.values(t.words).some(v => v > 2) && (t.looks < 3 || !t.item?.sure || t.item.country === 'US')) { t.looks++; const L = await eyes.ask({ type: 'text', img, box: b.box }); if (mine !== run) return; if (L.length) t.lines = L; for (const [c, v] of Object.entries(wordVotes(L, all.text))) t.words[c] = (t.words[c] || 0) + v; }
+      const x = plateItem(t.sum, t.n, t.reg, t.words, t.lines);
+      if (t.item && t.item.raw !== x.raw && !t.item.fixed && log.includes(t.item) && Date.now() - t.item.first < 2e4) { log = log.filter(e => e !== t.item); } // the number became clearer
+      t.item = add(x); spot('plate', [box], t.item.title); say(where(t.item));
+    } catch (e) { console.error(e); await nap(300); } }
+}
 
-const apart = (a, b) => { // edit distance between two reads
-  let p = [...Array(b.length + 1).keys()];
-  for (let i = 1; i <= a.length; i++) { const r = [i]; for (let j = 1; j <= b.length; j++) r[j] = Math.min(p[j] + 1, r[j - 1] + 1, p[j - 1] + (a[i - 1] !== b[j - 1])); p = r; }
-  return p[b.length];
-};
-async function loop(mine) {
-  const c = el('canvas', {}), g = c.getContext('2d', { willReadFrequently: true });
-  let t = null, misses = 0; const fresh = () => ({ sum: new Float32Array(370), n: 0, votes: {}, looks: 0, item: null, same: 0, last: '' });
-  while (mine === run) {
-    await new Promise(r => setTimeout(r, 15));
-    const vw = video.videoWidth, vh = video.videoHeight, w = $('view').clientWidth, h = $('view').clientHeight;
-    if (!vw || !w) continue;
-    // Only the part of the picture that is on screen, in the camera's own pixels.
-    const k = Math.max(w / vw, h / vh) * zoom, cw = w / k, ch = h / k, s = Math.min(1, 1280 / Math.max(cw, ch));
-    const W = Math.round(cw * s), H = Math.round(ch * s); if (c.width !== W || c.height !== H) { c.width = W; c.height = H; }
-    g.drawImage(video, (vw - cw) / 2, (vh - ch) / 2, cw, ch, 0, 0, W, H);
-    const img = g.getImageData(0, 0, W, H); let b;
-    try { [b] = await ask('plates', { img, photo: false }); } catch (e) { console.error(e); continue; }
-    if (mine !== run) return;
-    if (!b) { if (++misses > 2) { outline([], W, H); say('Point at a plate'); } if (misses > 8) t = null; continue; }
-    misses = 0;
-    const one = decode(b.probs, 1), wide = b.box[2] - b.box[0];
-    if (one.text.length < 2 || one.conf < .25) { outline([{ box: b.box }], W, H, true); say(wide < 90 ? 'Move closer or zoom in' : 'Hold steady'); continue; }
-    t ||= fresh();
-    // A different plate came into view: start counting again.
-    if (t.n && apart(one.text, t.last) > 2) t = fresh();
-    if (t.n >= 12) { for (let i = 0; i < 370; i++) t.sum[i] *= .75; t.n *= .75; }
-    for (let i = 0; i < 370; i++) t.sum[i] += b.probs[i]; t.n++;
-    const all = decode(t.sum, t.n); t.same = all.text === t.last ? t.same + 1 : 0; t.last = all.text;
-    const sure = t.n >= 3 && t.same >= 2 && all.conf > .6;
-    outline([{ box: b.box, label: all.text }], W, H, true);
-    say(sure ? (t.item?.s ? `${all.text}, ${STATE_NAME[t.item.s]}` : wide < 130 ? all.text + '. Move closer for the state' : all.text) : wide < 90 ? 'Move closer or zoom in' : 'Hold steady, reading…');
-    if (!sure) continue;
-    const read = Object.values(t.votes).some(v => v > 2);
-    if (!read && t.looks < 12 && wide >= 80) {
-      t.looks++;
-      try { for (const [code, v] of stateVotes(await ask('text', { img, box: b.box }), all.text)) t.votes[code] = (t.votes[code] || 0) + v; } catch (e) { console.error(e); }
-      if (mine !== run) return;
-    }
-    const item = finish(all, Object.entries(t.votes).sort((a, b) => b[1] - a[1]));
-    if (!t.item || t.item.n !== item.n) {
-      // The number got clearer after it was first saved: replace that entry.
-      if (t.item && !t.item.edited) saved = saved.filter(q => q !== t.item);
-      if (document.activeElement !== $('num')) t.item = keep(item);
-    } else if (!t.item.edited && (t.item.s !== item.s || t.item.guess !== item.guess)) {
-      Object.assign(t.item, { s: item.s, guess: item.guess }); store(); drawList(); if (cur === t.item) show(cur);
-    }
-  }
+/* ═══ Photos ═══ */
+$('photo').onclick = () => $('file').click();
+let queue = Promise.resolve(), waiting = 0;
+$('file').onchange = e => { for (const x of [...e.target.files]) { waiting++; queue = queue.then(() => photo(x)).catch(console.error).finally(() => waiting--); } e.target.value = ''; };
+async function photo(file) {
+  stop(); const u = URL.createObjectURL(file), im = new Image(); im.src = u; try { await im.decode(); } catch { URL.revokeObjectURL(u); return say('This file could not be opened as a photo'); }
+  const k = Math.min(1, 2600 / Math.max(im.naturalWidth, im.naturalHeight)), c = $('still'), W = c.width = Math.round(im.naturalWidth * k), H = c.height = Math.round(im.naturalHeight * k), g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(im, 0, 0, W, H); URL.revokeObjectURL(u);
+  const fit = () => { const z = stage.getBoundingClientRect(), top = 64, h = z.height - top - 44, q = Math.min(z.width / W, h / H); map = { k: q, x: z.left + (z.width - W * q) / 2, y: top + (h - H * q) / 2 }; Object.assign(c.style, { left: map.x + 'px', top: map.y + 'px', width: W * q + 'px', height: H * q + 'px' }); };
+  seen = {}; fit(); photo.fit = fit; c.hidden = false; $('hello').hidden = true; $('back').hidden = false; $('tools').hidden = true; say('Reading photo');
+  const full = { x: 0, y: 0, w: W, h: H }, found = [], by = { code: [], seal: [], doc: [], plate: [] }; let err = null;
+  while (!codesUp && !trouble) await nap(100);
+  try { for (const q of await readCodes(g.getImageData(0, 0, W, H), full, 1)) { const x = await gotCode(q.hit, true); found.push(x); if (q.box) by[x.kind].push({ ...q.box, label: x.title }); } } catch (e) { err = e; }
+  while (!eyesUp && !trouble) await nap(100);
+  try {
+    for (const w of [1600, 1000, 2400]) { const m = findMrz(c, 0, 0, W, H, w)[0]; if (!m) continue; const f = freeze(c, W, H, m.box, m.h * 2.5), o = findMrz(f, 0, 0, f.width, f.height, 1600)[0], rows = await readMrz(o ? f : c, o || m); if (!rows) continue; const lost = rows.flat().filter(q => q === null).length; if (lost > 3) continue; const d = mrz(rows.map(r => r.map(q => q ?? '<').join(''))); if (d && lost) d.fields.push(['Check', lost + (lost > 1 ? ' characters were' : ' character was') + ' unreadable. Compare the name with the document.']); if (d?.valid) { add(d); found.push(d); by.doc.push({ ...m.box, label: d.title }); break; } }
+    if (!by.doc.length) { const { img, s } = crop(c, full, 2200); for (const b of (await eyes.ask({ type: 'plates', img, photo: true })).reverse()) { const box = abs(b.box, full, s), d = decode(b.probs, 1); if (d.text.length < 2 || d.conf < .3 || onCode(box, by.code)) continue; const L = await eyes.ask({ type: 'text', img, box: b.box }), x = add(plateItem(b.probs, 1, b.region, wordVotes(L, d.text), L)); found.push(x); by.plate.push({ ...box, label: x.title }); } }
+  } catch (e) { err = e; console.error(e); }
+  for (const q in by) if (by[q].length) spot(q, by[q]);
+  say(found.length > 1 ? found.length + ' things read' : found.length ? found[0].kind === 'plate' ? where(found[0]) : found[0].type : trouble || (err ? 'This photo could not be read' : 'Nothing readable found. Get closer and try again.'));
+  $('tools').hidden = false; $('torch').hidden = true; $('zoom').hidden = true; $('pause').onclick = () => { c.hidden = true; seen = {}; $('zoom').hidden = false; $('pause').onclick = () => stop(); start(); };
 }
-drawList(); if (saved[0]) show(saved[0]);
+addEventListener('resize', () => !$('still').hidden && photo.fit?.());
+
+prune(); draw(); setInterval(() => document.hidden || draw(), 6e4);
+if (!window.claude) {
+  navigator.serviceWorker?.register('sw.js').catch(() => {});
+  navigator.permissions?.query({ name: 'camera' }).then(p => p.state === 'granted' && !live && start(), () => {});
+}
+self.enableid = { photo, log: () => log, up: () => eyesUp && codesUp, idle: () => !waiting };
 }</script>
 </body></html>
