@@ -42,7 +42,22 @@ svg{display:block}.g{fill:currentColor}
 #shade{position:fixed;inset:0;pointer-events:none;background:linear-gradient(#080c1899,#080c1800 18%)}
 #stage{position:fixed;left:0;right:0;top:0;height:66.67%}
 #hello{position:absolute;inset:calc(64px + var(--t)) 0 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(12px,3vh,26px);padding:0 28px;text-align:center}
-#hello>svg{width:clamp(76px,14vh,124px);height:clamp(76px,14vh,124px);animation:float 6s ease-in-out infinite;filter:drop-shadow(0 22px 30px #000a)}
+#mark{width:clamp(104px,19vh,168px);height:clamp(104px,19vh,168px);overflow:visible;filter:drop-shadow(0 18px 26px #0009)}
+/* One round lasts 7 s: the tiles open like a lens, each sign does what it stands for, and they close again */
+#mark *{transform-box:fill-box;transform-origin:center}
+#mark .t{animation:7s cubic-bezier(.5,0,.2,1) infinite}
+#mark .t1{animation-name:o1}#mark .t2{animation-name:o2}#mark .t3{animation-name:o3}#mark .t4{animation-name:o4}
+@keyframes o1{0%,8%,92%,100%{transform:none}20%,80%{transform:translate(-20px,-20px) rotate(-5deg)}}
+@keyframes o2{0%,9%,92%,100%{transform:none}21%,80%{transform:translate(20px,-20px) rotate(5deg)}}
+@keyframes o3{0%,10%,92%,100%{transform:none}22%,80%{transform:translate(-20px,20px) rotate(5deg)}}
+@keyframes o4{0%,11%,92%,100%{transform:none}23%,80%{transform:translate(20px,20px) rotate(-5deg)}}
+#mark .br{animation:br 7s cubic-bezier(.3,0,.1,1) infinite}@keyframes br{0%,22%,40%,100%{transform:none}27%{transform:scale(1.28)}33%{transform:scale(.86)}}
+#mark .dot{animation:dot 7s infinite}@keyframes dot{0%,31%,42%,100%{transform:none}35%{transform:scale(1.5)}}
+#mark .car{animation:car 7s cubic-bezier(.3,0,.1,1) infinite}@keyframes car{0%,36%{transform:none;opacity:1}43%{transform:translateX(70px);opacity:0}43.1%{transform:translateX(-70px);opacity:0}52%,100%{transform:none;opacity:1}}
+#mark .ch{animation:ch 7s ease-in-out infinite}#mark .c1{animation-delay:.12s}@keyframes ch{0%,50%,72%,100%{transform:none;opacity:1}55%{transform:translateX(-13px);opacity:.35}60%{transform:none;opacity:1}65%{transform:translateX(-13px);opacity:.35}}
+#mark .w{animation:w 7s ease-out infinite}#mark .w2{animation-delay:.16s}@keyframes w{0%,62%,84%,100%{opacity:1;transform:none}65%{opacity:0;transform:translateX(-12px) scale(.6)}71%{opacity:1;transform:none}74%{opacity:0;transform:translateX(-12px) scale(.6)}80%{opacity:1;transform:none}}
+#hello.go #mark .t{transition:transform .42s cubic-bezier(.5,0,.8,.4),opacity .42s;animation:none;opacity:0}#hello.go .t1{transform:translate(-190px,-190px) rotate(-40deg)}#hello.go .t2{transform:translate(190px,-190px) rotate(40deg)}#hello.go .t3{transform:translate(-190px,190px) rotate(40deg)}#hello.go .t4{transform:translate(190px,190px) rotate(-40deg)}
+#hello.go p,#hello.go button{opacity:0;transition:opacity .25s}
 @keyframes float{50%{transform:translateY(-8px)}}
 #hello p{margin:0;max-width:30ch;font-size:18px;line-height:1.4;text-wrap:balance}
 #go{display:grid;justify-items:center;gap:10px;font-weight:600;font-size:17px;min-width:120px}
@@ -61,7 +76,11 @@ header>svg{width:32px;height:32px;flex:none}header h1{flex:1;margin:0;font-size:
 <video id="video" playsinline muted autoplay hidden></video><canvas id="still" hidden></canvas>
 <div id="shade"></div><canvas id="over"></canvas>
 <main id="stage" aria-label="Camera">
-  <div id="hello"><svg aria-hidden="true"><use href="#logo"/></svg><p id="msg">Point at any code, number plate, passport or ID card. It recognises what it is and reads it.</p><button id="go" class="lift"><i></i>Start camera</button></div>
+  <div id="hello"><svg id="mark" viewBox="50 49 391 389" aria-hidden="true">
+    <clipPath id="tile2"><rect x="256" y="79" width="155" height="155" rx="32"/></clipPath><g class="t t1"><rect x="80" y="79" width="155" height="155" rx="32" fill="#125cfb"/><g fill="#fff"><g class="br"><path d="M114 110h34v18h-16v18h-18z"/><path d="M204 110h-34v18h16v18h18z"/><path d="M114 200h34v-18h-16v-18h-18z"/><path d="M204 200h-34v-18h16v-18h18z"/></g><path class="dot" d="M143 141h31v30h-31z"/></g></g>
+    <g class="t t2"><rect x="256" y="79" width="155" height="155" rx="32" fill="#feb92c"/><g clip-path="url(#tile2)"><g class="car"><path fill="#fff" fill-rule="evenodd" d="M297 119h74q18 0 18 18v36q0 18-18 18h-74q-18 0-18-18v-36q0-18 18-18zm11 15v42h68v-42z"/></g></g></g>
+    <g class="t t3"><rect x="80" y="253" width="155" height="155" rx="32" fill="#ff5e45"/><g fill="#fff"><path class="ch c1" d="M155 290l-45 41 45 40v-25l-17-15 17-16z"/><path class="ch c2" d="M206 290l-45 41 45 40v-25l-17-15 17-16z"/></g></g>
+    <g class="t t4"><rect x="256" y="253" width="155" height="155" rx="32" fill="#0ab778"/><g fill="none" stroke="#fff" stroke-width="13" stroke-linecap="round"><circle cx="298" cy="331" r="13" fill="#fff" stroke="none"/><path class="w w1" d="M322 303q22 28 0 56"/><path class="w w2" d="M346 286q40 45 0 90"/></g></g></svg><p id="msg">Point at any code, number plate, passport or ID card. It recognises what it is and reads it.</p><button id="go" class="lift"><i></i>Start camera</button></div>
   <p id="say" role="status"></p>
   <div id="tools" class="lift" hidden>
     <button class="ic" id="torch" hidden aria-pressed="false" aria-label="Light"><svg viewBox="0 0 24 24"><path d="M13 2L5 13.5h6L10 22l9-12.5h-6z"/></svg></button>
@@ -106,6 +125,7 @@ dialog[open]{animation:up .34s cubic-bezier(.2,.8,.2,1)}@keyframes up{from{trans
 dialog::backdrop{background:#04071066}
 dialog h2{margin:0;font-size:32px;line-height:1.1;font-weight:600;letter-spacing:-.035em;overflow-wrap:anywhere;user-select:text;-webkit-user-select:text}
 #kind{display:flex;align-items:center;gap:8px;margin:0 0 10px;color:var(--c);font-weight:600}#kind svg{width:22px;height:22px}
+#seal{margin:12px 0 0;font-weight:600;font-size:18px}.s-ok{color:#3fe0a2!important}.s-half{color:#ffd27a!important}.s-bad{color:#ff8a78!important;font-weight:600}
 #face{max-width:150px;border-radius:14px;margin-top:14px}
 dl{margin:16px 0 8px}dl div{display:grid;grid-template-columns:8.6em minmax(0,1fr);gap:12px;padding:9px 0;border-top:1px solid var(--hair)}dt{color:var(--dim)}dd{margin:0;font-weight:500;overflow-wrap:anywhere;white-space:pre-wrap;user-select:text;-webkit-user-select:text}
 summary{min-height:44px;display:flex;align-items:center;color:var(--dim);cursor:pointer}pre{margin:0 0 10px;font:13px/1.5 ui-monospace,Menlo,monospace;white-space:pre-wrap;overflow-wrap:anywhere;user-select:text;-webkit-user-select:text}
@@ -115,17 +135,21 @@ label input[type=checkbox]{appearance:none;flex:none;width:50px;height:30px;marg
 select,#etext{min-height:44px;border:0;border-bottom:1px solid #ffffff59;border-radius:0;background:none;max-width:62%}option{background:#0d1428}#etext{width:100%;max-width:none;font-size:34px;font-weight:600;text-transform:uppercase;margin-bottom:8px}
 .fine{color:var(--dim);font-size:14px;margin:6px 0 0}
 </style>
-<dialog id="info"><p id="kind"></p><h2></h2><img id="face" alt="Face image stored in the seal" hidden><dl></dl><details><summary>Raw data</summary><pre></pre></details>
+<dialog id="info"><p id="kind"></p><h2 tabindex="-1" style="outline:none"></h2><p id="seal" hidden></p><img id="face" alt="Face image stored in the seal" hidden><dl></dl><details><summary>Raw data</summary><pre></pre></details>
   <div class="row"><button id="iopen">Open link</button><button id="icopy">Copy</button><button id="iedit">Correct</button><button id="idel" class="red">Delete</button><button id="iclose" class="end">Done</button></div></dialog>
 <dialog id="edit"><form method="dialog"><h2 style="font-size:22px;margin-bottom:12px">Correct plate</h2><input id="etext" aria-label="Number" maxlength="14" autocapitalize="characters" autocomplete="off" spellcheck="false"><label>Country<select id="ecountry"></select></label><div class="row"><button value="no" formnovalidate>Cancel</button><button value="yes" class="end">Save</button></div></form></dialog>
 <dialog id="opt"><form method="dialog"><h2 style="margin-bottom:14px">Options</h2>
   <label>Beep on a new scan<input id="sound" type="checkbox"></label>
+  <label>Vibrate on a new scan<input id="buzz" type="checkbox"></label>
   <label>Keep ID documents after closing<input id="keepdocs" type="checkbox"></label>
   <label>Delete scans after<select id="keep"><option value="0">Never</option><option value="1">1 day</option><option value="7">7 days</option><option value="30">30 days</option></select></label>
-  <p class="fine">Pictures are read on this device and never uploaded. Unless you switch it on, passports, ID cards and seals disappear when you close the page. Seals are decoded, but their signature is not verified.</p>
+  <p class="fine">Pictures are read on this device and never uploaded. Unless you switch it on, passports, ID cards and seals disappear when you close the page. Seals are checked against the root certificates of 120 countries.</p>
+  <label>Seal signer certificates<button type="button" id="addcert" style="min-height:44px;font-weight:600">Add file</button></label><input id="fcert" type="file" multiple hidden>
+  <p class="fine" id="certs" role="status"></p>
+  <p class="fine">Many seals name their signer without including its certificate. Germany offers them on the <a href="https://www.bsi.bund.de/EN/Themen/Oeffentliche-Verwaltung/Elektronische-Identitaeten/Public-Key-Infrastrukturen/CSCA/Root_Cert_Germany/Root_Certificate_node.html" target="_blank" rel="noopener" style="color:#fff">BSI page</a>. Add the downloaded file here: ZIP, CER, PEM or a master list.</p>
   <div class="row"><button type="button" id="csv">Export CSV</button><button type="button" id="clear" class="red">Clear all</button><button class="end">Done</button></div></form></dialog>
 
-<script src="parse.js"></script><script src="plates.js"></script><script src="scripts.js"></script><script src="mrzfind.js"></script>
+<script src="parse.js"></script><script src="plates.js"></script><script src="scripts.js"></script>
 <script type="module">{
 const $ = id => document.getElementById(id), video = $('video'), over = $('over'), stage = $('stage');
 const KIND = { code: ['Codes', '#4c86ff'], plate: ['Plates', '#feb92c'], doc: ['IDs', '#ff6d56'], seal: ['Seals', '#1ccf8c'] };
@@ -139,29 +163,30 @@ function worker(file, opt) {
   return { w, on: null, ask: (d, tr) => new Promise((ok, no) => { wait.set(++id, [ok, no]); w.postMessage({ id, ...d }, tr || []); }),
     take: ({ data: d }) => { const p = wait.get(d.id); if (!p) return false; wait.delete(d.id); d.error ? p[1](Error(d.error)) : p[0](d.value); return true; } };
 }
-const codes = worker('codes.js'), eyes = worker('engine.js', { type: 'module' });
-let codesUp = false, eyesUp = false, trouble = '';
+const codes = worker('codes.js'), ids = worker('mrz.js', { type: 'module' }), eyes = worker('engine.js', { type: 'module' });
+let codesUp = false, idsUp = false, eyesUp = false, trouble = '';
 const fail = (what, e) => { trouble = what + ' did not load. Check the connection and reload (needs iOS 16.4 or later).'; say(trouble); console.error(what, e); };
-const SIZE = { 'zx.wasm': 940931, 'ort.wasm': 14239897, 'platefind.onnx': 4026289, 'plateread.onnx': 2769404, 'textfind.onnx': 1258129, 'textread.onnx': 4537008 }, MORE = { 'scripts.onnx': 2751616, 'korean.onnx': 3881661, 'thai.onnx': 3884565, 'cjk.onnx': 3914089 };
+const SIZE = { 'zx.wasm': 958792, 'ort.wasm': 14239897, 'mrz.onnx': 425700, 'platefind.onnx': 4026289, 'plateread.onnx': 2769404, 'textfind.onnx': 1258129, 'textread.onnx': 4537008 }, MORE = { 'scripts.onnx': 2751616, 'korean.onnx': 3881661, 'thai.onnx': 3884565, 'cjk.onnx': 3914089 };
 const total = Object.values(SIZE).reduce((a, b) => a + b); let got = 0;
 async function grab(name) {
   const r = await fetch(name); if (!r.ok) throw Error(name + ' ' + r.status);
   const parts = [], rd = r.body.getReader();
-  for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); got += value.length; $('prog').firstChild.style.width = 100 * got / total + '%'; if (!eyesUp && !trouble && name in SIZE) say((codesUp ? 'Codes ready. Loading plates and IDs ' : 'Loading ') + Math.min(99, 100 * got / total | 0) + '%'); }
+  for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); got += value.length; $('prog').firstChild.style.width = 100 * got / total + '%'; if (!eyesUp && !trouble && name in SIZE) say((codesUp ? (idsUp ? 'Codes and IDs ready. Loading plates ' : 'Codes ready. Loading IDs and plates ') : 'Loading ') + Math.min(99, 100 * got / total | 0) + '%'); }
   return new Uint8Array(await new Blob(parts).arrayBuffer());
 }
 codes.w.onmessage = e => { if (e.data.ready) codesUp = true; else codes.take(e); }; codes.w.onerror = e => fail('The code reader', e.message);
+ids.w.onmessage = e => { if (e.data.ready) idsUp = true; else if (e.data.failed) fail('The ID reader', e.data.failed); else ids.take(e); }; ids.w.onerror = e => fail('The ID reader', e.message);
 eyes.w.onmessage = e => { const d = e.data; if (d.type === 'ready') { eyesUp = true; $('prog').hidden = true; moreScripts(); say(live ? 'Looking' : 'Ready'); } else if (d.type === 'failed') fail('The plate and ID reader', d.message); else eyes.take(e); };
 let scriptsUp = false;
-async function moreScripts() { try { const b = []; for (const n of Object.keys(MORE)) b.push(await grab(n)); await eyes.ask({ type: 'scripts', bytes: b }, b.map(x => x.buffer)); scriptsUp = true; } catch (e) { console.error('Other writing systems did not load', e); } }
+async function moreScripts() { try { const b = []; for (const n of Object.keys(MORE)) b.push(await grab(n)); await eyes.ask({ type: 'scripts', bytes: b }, b.map(x => x.buffer)); scriptsUp = true; trusted(); } catch (e) { console.error('Other writing systems did not load', e); } }
 eyes.w.onerror = e => fail('The plate and ID reader', e.message);
 grab('zx.wasm').then(b => codes.w.postMessage({ wasm: b.buffer }, [b.buffer]), e => fail('The code reader', e))
-  .then(() => Promise.all(Object.keys(SIZE).slice(1).map(grab))).then(b => eyes.w.postMessage({ type: 'files', bytes: b }, b.map(x => x.buffer)), e => fail('The plate and ID reader', e));
+  .then(() => Promise.all([grab('ort.wasm'), grab('mrz.onnx')])).then(b => { const own = b[0].slice(); ids.w.postMessage({ type: 'files', bytes: [own, b[1]] }, [own.buffer, b[1].buffer]); return Promise.all(Object.keys(SIZE).slice(3).map(grab)).then(c => [b[0], ...c]); }).then(b => eyes.w.postMessage({ type: 'files', bytes: b }, b.map(x => x.buffer)), e => fail('The plate and ID reader', e));
 
 /* ═══ Results. Same storage as ScannerAllinOne, so earlier scans show up here ═══ */
 const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
 const put = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
-let opt = { sound: true, keepdocs: false, keep: '0', ...load('saio-options', {}) }, log = load('saio-results', []), tab = 'all', fresh = null, sureClear = 0;
+let opt = { sound: true, buzz: true, keepdocs: false, keep: '0', ...load('saio-options', {}) }, log = load('saio-results', []), tab = 'all', fresh = null, sureClear = 0;
 const prune = () => { const d = +opt.keep; if (d) log = log.filter(e => Date.now() - e.last < d * 864e5); };
 const commit = () => { put('saio-results', log.filter(e => opt.keepdocs || !['doc', 'seal'].includes(e.kind)).slice(0, 2000)); draw(); };
 const keyOf = x => x.kind + '|' + (x.kind === 'doc' ? x.fields.find(f => /no\.$/.test(f[0]))?.[1] || x.raw : x.raw);
@@ -171,16 +196,20 @@ function draw() {
   const q = $('q').value.toLowerCase().replace(/\s/g, ''), list = log.filter(e => (tab === 'all' || e.kind === tab) && (!q || [e.title, where(e), e.type, e.raw, ...(e.fields || []).flat()].join('|').toLowerCase().replace(/\s/g, '').includes(q)));
   if (!$('tabs').childNodes.length) for (const k of ['all', ...Object.keys(KIND)]) { const b = el('button', { onclick: () => { tab = k; draw(); } }); b.dataset.k = k; if (k === 'all') { b.append(el('span')); b.style.justifyContent = 'flex-end'; b.style.paddingBottom = '4px'; } else b.append(glyph(k), el('span')); $('tabs').append(b); }
   for (const b of $('tabs').children) { const k = b.dataset.k, n = k === 'all' ? log.length : log.filter(e => e.kind === k).length; b.lastChild.textContent = (k === 'all' ? 'All' : KIND[k][0]) + (n ? ' ' + n : ''); b.setAttribute('aria-pressed', tab === k); }
-  $('list').replaceChildren(...list.slice(0, 150).map(e => { const b = el('button', { onclick: () => show(e) }, glyph(e.kind), el('span', {}, el('b', { textContent: e.title }), el('small', { textContent: e.kind === 'plate' ? where(e) : e.type })), el('time', { textContent: when(e.last) })); const li = el('li', { className: e === fresh ? 'new' : '' }, b); li.dataset.k = e.kind; return li; })); fresh = null;
+  $('list').replaceChildren(...list.slice(0, 150).map(e => { const b = el('button', { onclick: () => show(e) }, glyph(e.kind), el('span', {}, el('b', { textContent: e.title }), el('small', { textContent: e.kind === 'plate' ? where(e) : e.sig ? STATE[e.sig.state] + ' · ' + e.type : e.type, className: e.sig ? 's-' + e.sig.state : '' })), el('time', { textContent: when(e.last) })); const li = el('li', { className: e === fresh ? 'new' : '' }, b); li.dataset.k = e.kind; return li; })); fresh = null;
   $('none').hidden = !!list.length; $('none').textContent = log.length ? 'Nothing matches.' : 'Scans appear here by themselves. Nothing to choose, nothing to press.';
 }
-let ac; function beep() { navigator.vibrate?.(40); if (!opt.sound || !ac) return; const t = ac.currentTime; [880, 1320].forEach((f, i) => { const o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = f; g.gain.setValueAtTime(0, t + i * .07); g.gain.linearRampToValueAtTime(.13, t + i * .07 + .01); g.gain.exponentialRampToValueAtTime(.001, t + i * .07 + .16); o.connect(g).connect(ac.destination); o.start(t + i * .07); o.stop(t + i * .07 + .18); }); }
+let ac, pulse = 0;
+// Android vibrates on request. iPhones have no such command for web pages; older iOS versions tick when a hidden switch flips.
+const TAP = { code: [28], plate: [24, 40, 24], doc: [45], seal: [18, 30, 18, 30, 40], bad: [140, 60, 140] };
+function buzz(kind) { if (!opt.buzz) return; try { if (navigator.vibrate) return void navigator.vibrate(TAP[kind] || 30); const l = el('label', { ariaHidden: 'true' }), i = el('input', { type: 'checkbox' }); i.setAttribute('switch', ''); l.style.cssText = 'position:fixed;opacity:0;pointer-events:none;left:-99px'; l.append(i); document.body.append(l); l.click(); l.remove(); } catch {} }
+function beep(kind) { pulse = performance.now(); buzz(kind); if (!opt.sound || !ac) return; const t = ac.currentTime; (kind === 'bad' ? [330, 247] : [880, 1320]).forEach((f, i) => { const o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = f; g.gain.setValueAtTime(0, t + i * .07); g.gain.linearRampToValueAtTime(.13, t + i * .07 + .01); g.gain.exponentialRampToValueAtTime(.001, t + i * .07 + .16); o.connect(g).connect(ac.destination); o.start(t + i * .07); o.stop(t + i * .07 + .18); }); }
 function add(x) {
   const now = Date.now(), k = keyOf(x), old = log.find(e => keyOf(e) === k || (x.kind === 'plate' && e.kind === 'plate' && e.was === x.raw));
-  if (old) { if (now - old.last > 3e4) { old.seen = (old.seen || 1) + 1; beep(); } const moved = log[0] !== old, stale = now - old.last > 5e3; old.last = now;
-    if (x.kind === 'plate' && !old.fixed && ((x.sure && !old.sure) || (!old.part && x.part && x.country === old.country) || old.country === undefined || x.conf > old.conf + .05)) Object.assign(old, x); else if (!moved && !stale) return old;
+  if (old) { if (now - old.last > 3e4) { old.seen = (old.seen || 1) + 1; beep(x.kind); } const moved = log[0] !== old, stale = now - old.last > 5e3; old.last = now;
+    if (x.kind === 'plate' && !old.fixed && ((x.sure && !old.sure) || (!old.part && x.part && x.country === old.country) || old.country === undefined || x.conf > old.conf + .05)) Object.assign(old, x); else if (x.kind === 'doc' && x.q > (old.q || 0) + .01) Object.assign(old, { title: x.title, fields: x.fields, raw: x.raw, q: x.q }); else if (!moved && !stale) return old;
     if (moved) log = [old, ...log.filter(e => e !== old)]; commit(); return old; }
-  const e = { id: now + '-' + Math.random().toString(36).slice(2, 7), ...x, first: now, last: now, seen: 1 }; log.unshift(e); fresh = e; beep(); commit(); return e;
+  const e = { id: now + '-' + Math.random().toString(36).slice(2, 7), ...x, first: now, last: now, seen: 1 }; log.unshift(e); fresh = e; beep(x.sig?.state === 'bad' ? 'bad' : x.kind); commit(); return e;
 }
 const scriptItem = s => ({ kind: 'plate', type: 'Number plate', raw: s.raw, title: s.title, latin: s.latin, country: s.country, part: s.part, sure: s.sure !== false, maybe: [], conf: Math.min(.99, s.p), doubts: [] });
 function plateItem(sum, n, regionSum, words, lines) { const d = decode(sum, n); return { kind: 'plate', type: 'Number plate', ...place(d.text, regionSum.map(v => v / n), words, lines), conf: d.conf, doubts: d.doubts }; }
@@ -194,11 +223,11 @@ function plateFields(e) {
 }
 const fieldsOf = e => e.kind === 'plate' && e.country !== undefined ? plateFields(e) : e.fields;
 function show(e) {
-  open = e; const d = $('info'); d.dataset.k = e.kind; $('kind').replaceChildren(glyph(e.kind), e.type); d.querySelector('h2').textContent = e.title;
+  open = e; const d = $('info'); d.dataset.k = e.kind; $('kind').replaceChildren(glyph(e.kind), e.type); $('seal').hidden = !e.sig; if (e.sig) { $('seal').className = 's-' + e.sig.state; $('seal').textContent = STATE[e.sig.state]; } d.querySelector('h2').textContent = e.title;
   $('face').hidden = !e.face; e.face ? $('face').src = e.face : $('face').removeAttribute('src');
   d.querySelector('dl').replaceChildren(...[...fieldsOf(e), ['First read', new Date(e.first).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })], ...(e.seen > 1 ? [['Seen', e.seen + ' times']] : [])].map(([k, v]) => el('div', {}, el('dt', { textContent: k }), el('dd', { textContent: v }))));
   d.querySelector('pre').textContent = e.raw; d.querySelector('details').open = false; d.querySelector('details').hidden = e.kind === 'plate';
-  $('iopen').hidden = !(e.url && /^https?:/i.test(e.url)); $('iedit').hidden = e.kind !== 'plate'; $('idel').textContent = 'Delete'; if (!d.open) d.showModal();
+  $('iopen').hidden = !(e.url && /^https?:/i.test(e.url)); $('iedit').hidden = e.kind !== 'plate'; $('idel').textContent = 'Delete'; if (!d.open) d.showModal(); d.scrollTop = 0; d.querySelector('h2').focus({ preventScroll: true });
 }
 $('iclose').onclick = () => $('info').close();
 for (const d of document.querySelectorAll('dialog')) d.addEventListener('click', e => { if (e.target === d && e.clientY < d.getBoundingClientRect().top) d.close(); });
@@ -208,9 +237,12 @@ $('idel').onclick = () => { log = log.filter(e => e !== open); $('info').close()
 $('ecountry').append(new Option('Not known', ''), ...WORLD.map(c => [country(c), c]).sort((a, b) => a[0].localeCompare(b[0])).map(c => new Option(...c)));
 $('iedit').onclick = () => { $('info').close(); $('etext').value = open.title.replace(/[\u202a-\u202e]/g, ''); $('ecountry').value = open.country || ''; $('edit').returnValue = ''; $('edit').showModal(); };
 $('edit').onclose = () => { const v = $('etext').value.toUpperCase().replace(/[^\p{L}\p{M}\p{N} -]/gu, '').trim(), c = $('ecountry').value; if ($('edit').returnValue !== 'yes' || !v) return; const raw = v.replace(/[ -]/g, ''); Object.assign(open, { was: open.was || open.raw, title: v, raw, part: c === open.country ? open.part : c === 'CH' ? CANTON[raw.slice(0, 2)] || '' : '', country: c, sure: !!c, maybe: [], fixed: true }); commit(); };
-$('sound').checked = opt.sound; $('keepdocs').checked = opt.keepdocs; $('keep').value = opt.keep;
-$('opt').addEventListener('change', () => { opt = { sound: $('sound').checked, keepdocs: $('keepdocs').checked, keep: $('keep').value }; put('saio-options', opt); prune(); commit(); });
-$('more').onclick = () => { sureClear = 0; $('clear').textContent = 'Clear all'; $('opt').showModal(); };
+$('sound').checked = opt.sound; $('buzz').checked = opt.buzz; $('keepdocs').checked = opt.keepdocs; $('keep').value = opt.keep;
+$('opt').addEventListener('change', () => { opt = { sound: $('sound').checked, buzz: $('buzz').checked, keepdocs: $('keepdocs').checked, keep: $('keep').value }; put('saio-options', opt); prune(); commit(); });
+const certLine = async t => { const v = await trusted(), n = load('saio-certs', []).length; $('certs').textContent = (t ? t + ' ' : '') + `${v.count()} country roots, ${n} added by you.`; };
+$('addcert').onclick = () => $('fcert').click();
+$('fcert').onchange = async e => { const v = await trusted(), have = new Set(load('saio-certs', [])), n0 = have.size; let some = 0; for (const f of e.target.files) try { const c = await v.readCerts(new Uint8Array(await f.arrayBuffer())); some += c.length; v.addCerts(c); for (const x of c) have.add(btoa(String.fromCharCode(...x.raw))); } catch (x) { console.error(x); } e.target.value = ''; put('saio-certs', [...have].slice(-400)); certLine(some ? `${have.size - n0} new certificate${have.size - n0 === 1 ? '' : 's'}.` : 'No certificate found in that file.'); recheck(); };
+$('more').onclick = () => { certLine(); sureClear = 0; $('clear').textContent = 'Clear all'; $('opt').showModal(); };
 $('clear').onclick = () => { if (!sureClear) { sureClear = 1; $('clear').textContent = 'Tap again to clear'; return; } log = []; commit(); $('opt').close(); };
 $('csv').onclick = async () => {
   $('opt').close(); if (!log.length) return say('Nothing to export yet');
@@ -242,40 +274,53 @@ function paint() {
   const goal = all[0] ? { ...all[0], c: KIND[all[0].k][1] } : idle, e = .24; ret ||= { ...idle };
   for (const p of ['x', 'y', 'w', 'h', 'a']) ret[p] += (goal[p] - ret[p]) * e; ret.c = goal.c;
   const bracket = (b, c, a) => { const l = Math.min(b.w, b.h) * .28, q = Math.min(16, l); g.globalAlpha = a; g.lineCap = g.lineJoin = 'round'; for (const [col, w] of [['#00000066', 7], [c, 4]]) { g.strokeStyle = col; g.lineWidth = w; g.beginPath(); for (const [x, y, i, j] of [[b.x, b.y, 1, 1], [b.x + b.w, b.y, -1, 1], [b.x, b.y + b.h, 1, -1], [b.x + b.w, b.y + b.h, -1, -1]]) { g.moveTo(x + i * l, y); g.lineTo(x + i * q, y); g.quadraticCurveTo(x, y, x, y + j * q); g.lineTo(x, y + j * l); } g.stroke(); } g.globalAlpha = 1; };
-  bracket(ret, ret.c, ret.a); all.slice(1).forEach(b => bracket(b, KIND[b.k][1], b.a));
+  bracket(ret, ret.c, ret.a); const age = (performance.now() - pulse) / 520; if (pulse && age < 1) { const o = 34 * (1 - (1 - age) ** 3); bracket({ x: ret.x - o, y: ret.y - o, w: ret.w + 2 * o, h: ret.h + 2 * o }, ret.c, (1 - age) * .9); } all.slice(1).forEach(b => bracket(b, KIND[b.k][1], b.a));
   g.font = '600 20px Geist,"Helvetica Neue",Arial,sans-serif'; g.textAlign = 'center'; g.shadowColor = '#000'; g.shadowBlur = 10;
   all.forEach((b, i) => { if (!b.label) return; const q = i ? b : ret, t = b.label.length > 30 ? b.label.slice(0, 29) + '…' : b.label, tw = g.measureText(t).width / 2 + 10, x = Math.max(tw, Math.min(W - tw, q.x + q.w / 2)), y = q.y - 14 < 74 ? q.y + q.h + 28 : q.y - 14; g.globalAlpha = b.a; g.fillStyle = '#fff'; g.fillText(t, x, y); g.fillText(t, x, y); }); g.globalAlpha = 1; g.shadowBlur = 0;
 }
 requestAnimationFrame(paint);
 
 /* ═══ Readers ═══ */
-const cut = document.createElement('canvas'), cctx = cut.getContext('2d', { willReadFrequently: true });
-function crop(src, r, max) { const s = Math.min(1, max / Math.max(r.w, r.h)); const w = Math.round(r.w * s), h = Math.round(r.h * s); if (cut.width !== w || cut.height !== h) { cut.width = w; cut.height = h; } cctx.drawImage(src, r.x, r.y, r.w, r.h, 0, 0, w, h); return { img: cctx.getImageData(0, 0, w, h), s }; }
+const cuts = {};
+function crop(src, r, max, slot = 'a') { const [cut, cctx] = cuts[slot] ||= (c => [c, c.getContext('2d', { willReadFrequently: true })])(document.createElement('canvas')); const s = Math.min(1, max / Math.max(r.w, r.h)); const w = Math.round(r.w * s), h = Math.round(r.h * s); if (cut.width !== w || cut.height !== h) { cut.width = w; cut.height = h; } cctx.drawImage(src, r.x, r.y, r.w, r.h, 0, 0, w, h); return { img: cctx.getImageData(0, 0, w, h), s }; }
 const abs = (b, r, s) => ({ x: b[0] / s + r.x, y: b[1] / s + r.y, w: (b[2] - b[0]) / s, h: (b[3] - b[1]) / s });
-async function readCodes(img, r, s) { // -> [{hit, box}]
-  const w = img.width, h = img.height, rs = await codes.ask({ buf: img.data.buffer, w, h }, [img.data.buffer]);
+async function readCodes(img, r, s, mode) { // -> [{hit, box}]
+  const w = img.width, h = img.height, rs = await codes.ask({ buf: img.data.buffer, w, h, mode }, [img.data.buffer]);
   return rs.map(hit => { const p = hit.position, P = p && [p.topLeft, p.topRight, p.bottomLeft, p.bottomRight]; if (!P) return { hit }; const X = P.map(q => q.x), Y = P.map(q => q.y); return { hit, box: abs([Math.min(...X), Math.min(...Y), Math.max(...X), Math.max(...Y)], r, s) }; });
 }
-async function readMrz(src, hit) { // one array of characters per line, null where unreadable
-  const out = [];
-  for (const l of hit.lines) { const row = Array(l.n).fill('<'), solid = l.cells.filter(c => !c.fill); if (solid.length < 2) return null; solid.forEach(c => row[c.i] = null);
-    const s = strip(src, [solid.map(c => c.b)]), c = s.canvas, got = await eyes.ask({ type: 'line', img: c.getContext('2d').getImageData(0, 0, c.width, c.height) });
-    if (got.length === solid.length) solid.forEach((q, i) => row[q.i] = got[i].ch);
-    else for (const y of got) { let b = 0; s.mid.forEach((m, i) => { if (Math.abs(m - y.x) < Math.abs(s.mid[b] - y.x)) b = i; }); if (Math.abs(s.mid[b] - y.x) < 26) row[solid[b].i] = y.ch; }
-    // A second, closer look at single characters that were missed
-    for (const i of solid.map((q, i) => i).filter(i => !row[solid[i].i]).slice(0, 4)) { const from = Math.max(0, i - 2), near = solid.slice(from, i + 3), s2 = strip(src, [near.map(q => q.b)]), c2 = s2.canvas, g2 = await eyes.ask({ type: 'line', img: c2.getContext('2d').getImageData(0, 0, c2.width, c2.height) }), hit = g2.filter(y => Math.abs(y.x - s2.mid[i - from]) < 26).sort((a, b) => b.p - a.p)[0]; if (hit) row[solid[i].i] = hit.ch; }
-    out.push(row); }
-  return out;
+// If a check digit disagrees, try the look-alike for the characters that were hardest to read
+const TWIN = { O: '0', 0: 'O', I: '1', 1: 'I', B: '8', 8: 'B', S: '5', 5: 'S', Z: '2', 2: 'Z', G: '6', 6: 'G', D: '0', Q: '0' };
+function proven(s) {
+  const m = mrz(s.lines); if (!m || m.valid || m.weak) return m;
+  const last = s.lines.length === 3 ? 2 : -1, first = s.lines[0].length > 30 ? 0 : -1, c = []; s.lines.forEach((l, i) => { if (i !== last && i !== first) [...l].forEach((ch, j) => TWIN[ch] && c.push([s.ps[i][j] + (/[O0]/.test(ch) ? -.25 : 0), i, j])); });
+  const t = c.sort((a, b) => a[0] - b[0]).slice(0, 5); for (const size of [1, 2]) for (let k = 1; k < 1 << t.length; k++) { if (k.toString(2).replace(/0/g, '').length !== size) continue; const L = s.lines.map(l => [...l]); t.forEach(([, i, j], b) => { if (k >> b & 1) L[i][j] = TWIN[L[i][j]]; }); const x = mrz(L.map(l => l.join(''))); if (x?.valid) return x; }
+  return m;
 }
-let pool = null;
-function voteMrz(rows, need) { const key = rows.map(r => r.length).join(), now = Date.now(); if (!pool || pool.key !== key || now - pool.t > 4000) pool = { key, n: 0, v: rows.map(r => r.map(() => ({}))) }; pool.t = now; pool.n++;
-  rows.forEach((r, i) => r.forEach((c, j) => { if (c) pool.v[i][j][c] = (pool.v[i][j][c] || 0) + 1; }));
-  const one = rows.map(r => r.map(c => c || '?').join('')), all = pool.v.map(r => r.map(o => Object.entries(o).sort((a, b) => b[1] - a[1])[0]?.[0] || '?').join(''));
-  for (const t of [all, one]) { if (t.some(l => l.includes('?'))) continue; const m = mrz(t); if (m?.valid) { pool.hits = (pool.hits || 0) + 1; if (pool.hits >= (m.weak ? 3 : need)) { pool = null; return m; } return null; } } if (pool.n > 25) pool = null; return null; }
+const cards = new Map(); // reads of documents that carry no check digits, until two agree
+function documentIn(res, photo) { // -> a finished document, or null
+  for (const s of res?.sets || []) {
+    const m = proven(s); if (!m?.valid) continue; const low = Math.min(...s.ps.flat()), name = s.ps.length > 1 ? s.ps[s.ps.length === 3 || s.lines[0].length === 30 ? s.ps.length - 1 : 0] : s.ps[0]; m.q = Math.min(...name);
+    if (!m.weak && low > .55) return m; // check digits prove the numbers, one clear look is enough
+    if (photo) { if (low > (m.weak ? .5 : .4) && m.q > .4) return m; continue; }
+    const at = s.lines.length > 1 ? s.ps.at(-2) : s.ps[0], k = m.fields.find(f => /no\.$/.test(f[0]))?.[1] || m.raw, n = (cards.get(k) || 0) + 1; if (cards.size > 40) cards.clear(); cards.set(k, n); if (n > 1 || Math.min(...at) > .9 && low > .6) return m;
+  }
+  return null;
+}
 // The digits printed under a barcode are not a number plate
 const onCode = (b, list) => list.some(q => { const m = Math.max(q.h * .6, b.h); return q.x < b.x + b.w && b.x < q.x + q.w && q.y - m < b.y + b.h && b.y < q.y + q.h + m; });
 const trust = new Map(), CHECKED = /^(QRCode|MicroQRCode|rMQRCode|DataMatrix|Aztec|PDF417|MaxiCode|EAN-13|EAN-8|UPC-A|Code128)$/;
-async function gotCode(r, sure) { const k = r.format + r.text, now = Date.now(); if (!sure && !CHECKED.test(r.format)) { const l = trust.get(k); if (trust.size > 200) trust.clear(); trust.set(k, now); if (!l || now - l > 3000 || r.text.length < 3) return null; } const x = await code(r); add(x); return x; }
+/* Seals: is the signature right, and who stands behind the signer? */
+const STATE = { ok: 'Genuine', half: 'Signature correct, signer not confirmed', bad: 'WRONG signature', none: 'Signature not checked' };
+let book = null;
+const trusted = () => book ||= (async () => { const v = await import('./verify.js'); try { v.setRoots(new Uint8Array(await (await fetch('roots.bin')).arrayBuffer())); } catch (e) { console.error(e); } for (const s of load('saio-certs', [])) try { v.addCerts([v.parse(Uint8Array.from(atob(s), c => c.charCodeAt(0)))]); } catch {} return v; })();
+async function judge(x) { // x: a parsed seal with .check
+  const c = x.check; delete x.check; let s = { state: 'none', text: x.fields.find(f => f[0] === 'Signature')?.[1] || '' };
+  if (c) try { const v = await trusted(); s = c.kind === 'vds' ? v.vds(c.data, c.sig, c.signer, c.ref, c.when) : c.kind === 'idb' ? v.idb(c.data, c.sig, c.ref, c.own, c.when) : v.nc(c.json); } catch (e) { console.error(e); s = { state: 'none', text: 'Not checked: the check failed to run.' }; }
+  x.sig = s; const f = x.fields.find(f => f[0] === 'Signature'); f ? f[1] = s.text : x.fields.push(['Signature', s.text]); return x;
+}
+const bytesOf = raw => /^dc0[23]/i.test(raw) ? { format: 'DataMatrix', text: '', bytes: Uint8Array.from(raw.match(/../g), q => parseInt(q, 16)) } : { format: 'QRCode', text: raw };
+async function recheck() { for (const e of log.filter(e => e.kind === 'seal')) try { const x = await judge(await code(bytesOf(e.raw))); if (x.kind === 'seal') Object.assign(e, { sig: x.sig, fields: e.fields.map(f => f[0] === 'Signature' ? ['Signature', x.sig.text] : f) }); } catch {} commit(); }
+async function gotCode(r, sure) { const k = r.format + r.text, now = Date.now(); if (!sure && !CHECKED.test(r.format)) { const l = trust.get(k); if (trust.size > 200) trust.clear(); trust.set(k, now); if (!l || now - l > 3000 || r.text.length < 3) return null; } let x = await code(r); if (x.kind === 'seal') x = await judge(x); add(x); return x; }
 const trustOf = r => { let k = 0; r.forEach((v, i) => { if (v > r[k]) k = i; }); return REGIONS[k] === "??" ? 0 : r[k]; };
 const apart = (a, b) => { let p = [...Array(b.length + 1).keys()]; for (let i = 1; i <= a.length; i++) { const r = [i]; for (let j = 1; j <= b.length; j++) r[j] = Math.min(p[j] + 1, r[j - 1] + 1, p[j - 1] + (a[i - 1] !== b[j - 1])); p = r; } return p[b.length]; };
 
@@ -290,13 +335,13 @@ async function start() {
     if (mine !== run) return s.getTracks().forEach(t => t.stop());
     stream = s; video.srcObject = s; video.hidden = false; try { await video.play(); } catch {} if (mine !== run) return;
   } catch (e) { stop(); $('msg').textContent = e.name === 'NotFoundError' ? 'No camera found. Use the picture button at the top to scan a photo.' : 'The camera is not available here. Open this page in Safari or Chrome and allow the camera, or use the picture button at the top.'; return; }
-  live = true; seen = {}; $('still').hidden = $('hello').hidden = $('back').hidden = true; $('tools').hidden = false; if (eyesUp) say('Looking');
+  live = true; seen = {}; $('still').hidden = $('back').hidden = true; $('hello').classList.add('go'); setTimeout(() => { if (mine === run) $('hello').hidden = true; $('hello').classList.remove('go'); }, 430); $('tools').hidden = false; if (eyesUp) say('Looking');
   const tr = stream.getVideoTracks()[0], cap = tr.getCapabilities?.() || {}; tr.onended = () => stop(); $('torch').hidden = !cap.torch; $('torch').setAttribute('aria-pressed', 'false');
   $('torch').onclick = async () => { const on = $('torch').getAttribute('aria-pressed') !== 'true'; try { await tr.applyConstraints({ advanced: [{ torch: on }] }); $('torch').setAttribute('aria-pressed', on); } catch {} };
   const soft = !(cap.zoom && cap.zoom.max >= 2), base = Math.max(1, cap.zoom?.min || 1); let z = 1; digital = 1; video.style.transform = ''; $('zoom').firstChild.textContent = '1×';
   $('zoom').onclick = async () => { z = z % 3 + 1; if (soft) { digital = z; video.style.transform = z > 1 ? `scale(${z})` : ''; } else try { await tr.applyConstraints({ advanced: [{ zoom: Math.min(cap.zoom.max, base * z) }] }); } catch {} $('zoom').firstChild.textContent = z + '×'; };
   try { await navigator.wakeLock?.request('screen'); } catch {}
-  lookCodes(mine); look(mine);
+  lookCodes(mine); lookIds(mine); look(mine);
 }
 function stop() { run++; live = false; stream?.getTracks().forEach(t => { t.onended = null; t.stop(); }); stream = null; video.srcObject = null; video.hidden = $('tools').hidden = true; if ($('still').hidden) { seen = {}; $('hello').hidden = $('back').hidden = false; } if (!trouble) say(eyesUp ? '' : $('say').textContent); }
 document.addEventListener('visibilitychange', () => { if (document.hidden) { if (live) { stop(); stop.auto = true; } } else if (stop.auto) { stop.auto = false; start(); } });
@@ -306,22 +351,30 @@ function region() { // the part of the camera picture that is visible above the 
   map = { k: k0 * digital, x: cx - (cx - (W - vw * k0) / 2) * digital, y: cy - (cy - (H - vh * k0) / 2) * digital };
   const x = Math.max(0, (z.left - map.x) / map.k), y = Math.max(0, (z.top - map.y) / map.k); return { x, y, w: Math.min(vw - x, z.width / map.k), h: Math.min(vh - y, z.height / map.k) };
 }
+// Long lines and wide codes may reach past the screen edge: the camera sees more than the screen shows
+const widest = () => { const r = region(); if (digital > 1) return r; const y = Math.max(0, r.y - r.h * .06); return { x: 0, w: video.videoWidth, y, h: Math.min(video.videoHeight - y, r.h * 1.2) }; };
 const nap = ms => new Promise(r => setTimeout(r, ms));
+let turn = 0;
 async function lookCodes(mine) {
-  while (mine === run) { await nap(40); if (!codesUp || !video.videoWidth) { await nap(100); continue; }
-    const r = region(), { img, s } = crop(video, r, 1280);
-    try { const hits = await readCodes(img, r, s); if (mine !== run) return; codeBoxes = hits.map(h => h.box).filter(Boolean); if (hits.length) codeAt = Date.now();
+  while (mine === run) { await nap(seen.plate || seen.doc ? 260 : 40); if (!codesUp || !video.videoWidth) { await nap(100); continue; }
+    const deep = turn++ % 2 === 1, r = deep ? widest() : region(), { img, s } = crop(video, r, deep ? 1920 : 1280, 'codes');
+    try { const hits = await readCodes(img, r, s, deep ? 'dense' : ''); if (!hits.length && Date.now() - codeAt < 500) continue; if (mine !== run) return; codeBoxes = hits.map(h => h.box).filter(Boolean); if (hits.length) codeAt = Date.now();
       const by = { code: [], seal: [], doc: [] }; for (const h of hits) { const x = await gotCode(h.hit); if (h.box) by[x?.kind || 'code'].push({ ...h.box, label: x?.title }); } for (const k in by) if (by[k].length) { spot(k, by[k]); const t = by[k][0].label; if (t) say(t); }
     } catch (e) { console.error(e); await nap(500); } }
 }
+async function lookIds(mine) { // passports, ID cards, licences: own worker, own rhythm
+  while (mine === run) { await nap(15); if (!idsUp || !video.videoWidth) { await nap(100); continue; }
+    try { const r = widest(), { img, s } = crop(video, r, 1400, 'ids'), IW = img.width, res = await ids.ask({ img }, [img.data.buffer]); if (mine !== run) return; if (!res?.sets.length) { await nap(seen.plate || Date.now() - codeAt < 800 ? 420 : 90); continue; }
+      mrzAt = Date.now(); const box = abs(res.box, r, s), d = documentIn(res); if (!d) { spot('doc', [box], seen.doc?.label || ''); if (!seen.doc?.label) say(res.box[0] < IW * .012 || res.box[2] > IW * .988 ? 'Move back a little' : 'Reading document'); continue; }
+      const it = add(d); spot('doc', [box], it.title); say(it.type + ' read'); await nap(120);
+    } catch (e) { console.error(e); await nap(300); } }
+}
 async function look(mine) {
-  let t = null, misses = 0, tick = 0, prev = null; const begin = () => ({ own: {}, ownItem: null, agree: false, sum: new Float32Array(370), reg: new Float32Array(66), n: 0, words: {}, lines: [], looks: 0, last: '', same: 0, item: null });
+  let t = null, misses = 0, prev = null; const begin = () => ({ own: {}, ownItem: null, agree: false, sum: new Float32Array(370), reg: new Float32Array(66), n: 0, words: {}, lines: [], looks: 0, last: '', same: 0, item: null });
   while (mine === run) { await nap(15); if (!eyesUp || !video.videoWidth) { await nap(150); continue; }
     try { const r = region(), now = Date.now(); if (now - said > 2500 && !trouble) say('Looking');
-      if (tick++ % 2 === 0 || now - mrzAt < 700) { const m = findMrz(video, r.x, r.y, r.w, r.h)[0];
-        if (m) { mrzAt = now; spot('doc', [m.box], ''); say('Reading document, hold steady'); const c = freeze(video, video.videoWidth, video.videoHeight, m.box, m.h * 2.5), own = findMrz(c, 0, 0, c.width, c.height, 1600)[0]; if (own) { const rows = await readMrz(c, own); if (mine !== run) return; const d = rows && voteMrz(rows, 2); if (d) { add(d); spot('doc', [m.box], d.title); say(d.type + ' read'); } } continue; } }
       if (now - mrzAt < 900) continue;
-      const { img, s } = crop(video, r, 1280), [b] = await eyes.ask({ type: 'plates', img, photo: false }); if (mine !== run) return;
+      const { img, s } = crop(video, r, 1280, 'plates'), [b] = await eyes.ask({ type: 'plates', img, photo: false }); if (mine !== run) return;
       const box = b && abs(b.box, r, s), wide = b ? b.box[2] - b.box[0] : 0, inCode = box && Date.now() - codeAt < 1500 && onCode(box, codeBoxes);
       if (box && (b.box[0] < 3 || b.box[1] < 3 || b.box[2] > img.width - 3 || b.box[3] > img.height - 3)) { spot('plate', [box], ''); say('Get the whole plate in view'); continue; }
       if (!b || inCode) { if (++misses > 8) t = null; continue; } misses = 0;
@@ -356,12 +409,16 @@ async function photo(file) {
   seen = {}; fit(); photo.fit = fit; c.hidden = false; $('hello').hidden = true; $('back').hidden = false; $('tools').hidden = true; say('Reading photo');
   const full = { x: 0, y: 0, w: W, h: H }, found = []; let unread = false; const by = { code: [], seal: [], doc: [], plate: [] }; let err = null;
   while (!codesUp && !trouble) await nap(100);
-  try { const hits = await readCodes(g.getImageData(0, 0, W, H), full, 1); let again = null;
-    for (const q of hits) { if (!CHECKED.test(q.hit.format)) { if (!again) { const { img, s } = crop(c, full, Math.max(W, H) * .77); again = (await readCodes(img, full, s)).map(x => x.hit.format + x.hit.text); } if (!again.includes(q.hit.format + q.hit.text)) continue; } const x = await gotCode(q.hit, true); found.push(x); if (q.box) by[x.kind].push({ ...q.box, label: x.title }); } } catch (e) { err = e; }
+  try { const hits = await readCodes(g.getImageData(0, 0, W, H), full, 1, 'all'); let again = null;
+    for (const q of hits) { if ((q.hit.text || '').length < 2 && !q.hit.bytes?.length) continue; if (!CHECKED.test(q.hit.format)) { if (!again) { const { img, s } = crop(c, full, Math.max(W, H) * .77); again = (await readCodes(img, full, s)).map(x => x.hit.format + x.hit.text); } if (!again.includes(q.hit.format + q.hit.text)) continue; } const x = await gotCode(q.hit, true); found.push(x); if (q.box) by[x.kind].push({ ...q.box, label: x.title }); } } catch (e) { err = e; }
+  while (!idsUp && !trouble) await nap(100);
   while (!eyesUp && !trouble) await nap(100);
   if (eyesUp && !scriptsUp) { say('Loading the other writing systems'); for (let i = 0; i < 200 && !scriptsUp; i++) await nap(150); }
   try {
-    for (const w of [1600, 1000, 2400]) { const m = findMrz(c, 0, 0, W, H, w)[0]; if (!m) continue; const f = freeze(c, W, H, m.box, m.h * 2.5), o = findMrz(f, 0, 0, f.width, f.height, 1600)[0], rows = await readMrz(o ? f : c, o || m); if (!rows) continue; const lost = rows.flat().filter(q => q === null).length; if (lost > 3) continue; const d = mrz(rows.map(r => r.map(q => q ?? '<').join(''))); if (d && lost) d.fields.push(['Check', lost + (lost > 1 ? ' characters were' : ' character was') + ' unreadable. Compare the name with the document.']); if (d?.valid) { add(d); found.push(d); by.doc.push({ ...m.box, label: d.title }); break; } }
+    for (const [turned, max] of [[0, 1400], [0, 2200], [0, 900], [180, 1400], [90, 1400], [270, 1400]]) { // also lying on its side or upside down
+      const side = turned % 180, k = Math.min(1, max / Math.max(W, H)), q = document.createElement('canvas'); q.width = Math.round((side ? H : W) * k); q.height = Math.round((side ? W : H) * k); const x = q.getContext('2d', { willReadFrequently: true }); x.translate(q.width / 2, q.height / 2); x.rotate(turned * Math.PI / 180); x.scale(k, k); x.drawImage(c, -W / 2, -H / 2);
+      const img = x.getImageData(0, 0, q.width, q.height), res = await ids.ask({ img }, [img.data.buffer]); const d = documentIn(res, true); if (!d) continue;
+      const it = add(d); found.push(it); by.doc.push({ ...(turned ? { x: W * .1, y: H * .1, w: W * .8, h: H * .8 } : abs(res.box, full, k)), label: it.title }); break; }
     if (!by.doc.length) { const { img, s } = crop(c, full, 2200); for (const b of (await eyes.ask({ type: 'plates', img, photo: true })).reverse()) { const box = abs(b.box, full, s), d = decode(b.probs, 1); if (onCode(box, by.code)) continue; const res = await eyes.ask({ type: 'text', img, box: b.box, number: d.text, trust: trustOf(b.region) }), L = res.lines; L.kana = res.kana; const own = res.foreign ? otherScript(L) : {}, words = wordVotes(L, d.text); if (own.word?.code) words[own.word.code] = own.word.s; if (!(own.best?.p > .72) && (d.text.length < 2 || d.conf < (own.native ? .9 : .3))) { if (own.native) unread = true; continue; } const x = add(own.best?.p > .72 ? scriptItem(own.best) : plateItem(b.probs, 1, b.region, words, L)); found.push(x); by.plate.push({ ...box, label: x.title }); } }
   } catch (e) { err = e; console.error(e); }
   for (const q in by) if (by[q].length) spot(q, by[q]);
@@ -375,6 +432,6 @@ if (!window.claude) {
   navigator.serviceWorker?.register('sw.js').catch(() => {});
   navigator.permissions?.query({ name: 'camera' }).then(p => p.state === 'granted' && !live && start(), () => {});
 }
-self.enableid = { photo, log: () => log, up: () => eyesUp && codesUp && scriptsUp, idle: () => !waiting };
+self.enableid = { photo, log: () => log, recheck, up: () => eyesUp && idsUp && codesUp && scriptsUp, idle: () => !waiting };
 }</script>
 </body></html>
