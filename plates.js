@@ -120,6 +120,7 @@ const spaced = t => t.replace(/(\d)(?=[A-Z])|([A-Z])(?=\d)/g, '$& ');
 function pretty(t, c, lines) {
   if (c === 'GB' && /^[A-Z]{2}\d{2}[A-Z]{3}$/.test(t)) return t.slice(0, 4) + ' ' + t.slice(4);
   if (c === 'CZ' && t.length === 7) return t.slice(0, 3) + ' ' + t.slice(3);
+  if (c === 'VN' && /^\d{2}[A-Z]\d{4,6}$/.test(t)) return t.slice(0, 3) + ' ' + t.slice(3);
   if (c === 'IN') return t.replace(/^([A-Z]{2})(\d+)([A-Z]+)(\d+)$/, '$1 $2 $3 $4');
   // A gap or seal the text model saw, as in "M-XY 123"
   for (const l of lines || []) if (l.text.replace(/[^A-Z0-9]/g, '') === t && /[^A-Z0-9]/.test(l.text.trim())) return spaced(l.text.trim().replace(/[^A-Z0-9]+/g, ' ')).replace(/ +/g, ' ');
@@ -133,8 +134,6 @@ function place(text, region, words, lines = []) {
     const t = l.text.replace(/[^A-Z0-9\u4e00-\u9fff]/g, ''), i = CHINA.indexOf(t[0]);
     if (t && i >= 0 && /^.[A-Z][A-Z0-9]{4,6}[港澳学警领挂]?$/.test(t)) return { raw: t, title: t.slice(0, 2) + ' ' + t.slice(2), country: 'CN', part: CHINA_NAME[i], sure: true, maybe: [] };
   }
-  const jp = lines.find(l => /^[\u4e00-\u9fff]{1,4} ?\d{2,3}$/.test(l.text.trim()));
-  if (jp && /^\d*$/.test(text.replace(/[A-Z]/g, ''))) return { raw: jp.text.trim() + text, title: jp.text.trim() + ' ' + text.slice(-4), country: 'JP', part: '', sure: true, maybe: [], note: 'The hiragana sign is not read.' };
   let k = 0; region.forEach((v, i) => { if (v > region[k]) k = i; });
   const model = REGIONS[k] === '??' ? '' : REGIONS[k], p = region[k], prob = c => { const i = REGIONS.indexOf(c); return i < 0 ? null : region[i]; };
   const w = Object.entries(words).filter(([c]) => { const q = prob(c.slice(0, 2)); return q === null ? p < .98 || !model : q > .15 || p < .6; }).sort((a, b) => b[1] - a[1])[0];

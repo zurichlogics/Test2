@@ -125,7 +125,7 @@ select,#etext{min-height:44px;border:0;border-bottom:1px solid #ffffff59;border-
   <p class="fine">Pictures are read on this device and never uploaded. Unless you switch it on, passports, ID cards and seals disappear when you close the page. Seals are decoded, but their signature is not verified.</p>
   <div class="row"><button type="button" id="csv">Export CSV</button><button type="button" id="clear" class="red">Clear all</button><button class="end">Done</button></div></form></dialog>
 
-<script src="parse.js"></script><script src="plates.js"></script><script src="mrzfind.js"></script>
+<script src="parse.js"></script><script src="plates.js"></script><script src="scripts.js"></script><script src="mrzfind.js"></script>
 <script type="module">{
 const $ = id => document.getElementById(id), video = $('video'), over = $('over'), stage = $('stage');
 const KIND = { code: ['Codes', '#4c86ff'], plate: ['Plates', '#feb92c'], doc: ['IDs', '#ff6d56'], seal: ['Seals', '#1ccf8c'] };
@@ -142,16 +142,18 @@ function worker(file, opt) {
 const codes = worker('codes.js'), eyes = worker('engine.js', { type: 'module' });
 let codesUp = false, eyesUp = false, trouble = '';
 const fail = (what, e) => { trouble = what + ' did not load. Check the connection and reload (needs iOS 16.4 or later).'; say(trouble); console.error(what, e); };
-const SIZE = { 'zx.wasm': 940931, 'ort.wasm': 14239897, 'platefind.onnx': 4026289, 'plateread.onnx': 2769404, 'textfind.onnx': 1258129, 'textread.onnx': 4537008 };
+const SIZE = { 'zx.wasm': 940931, 'ort.wasm': 14239897, 'platefind.onnx': 4026289, 'plateread.onnx': 2769404, 'textfind.onnx': 1258129, 'textread.onnx': 4537008 }, MORE = { 'scripts.onnx': 2751616, 'korean.onnx': 3881661, 'thai.onnx': 3884565, 'cjk.onnx': 3914089 };
 const total = Object.values(SIZE).reduce((a, b) => a + b); let got = 0;
 async function grab(name) {
   const r = await fetch(name); if (!r.ok) throw Error(name + ' ' + r.status);
   const parts = [], rd = r.body.getReader();
-  for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); got += value.length; $('prog').firstChild.style.width = 100 * got / total + '%'; if (!eyesUp && !trouble) say((codesUp ? 'Codes ready. Loading plates and IDs ' : 'Loading ') + Math.min(99, 100 * got / total | 0) + '%'); }
+  for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); got += value.length; $('prog').firstChild.style.width = 100 * got / total + '%'; if (!eyesUp && !trouble && name in SIZE) say((codesUp ? 'Codes ready. Loading plates and IDs ' : 'Loading ') + Math.min(99, 100 * got / total | 0) + '%'); }
   return new Uint8Array(await new Blob(parts).arrayBuffer());
 }
 codes.w.onmessage = e => { if (e.data.ready) codesUp = true; else codes.take(e); }; codes.w.onerror = e => fail('The code reader', e.message);
-eyes.w.onmessage = e => { const d = e.data; if (d.type === 'ready') { eyesUp = true; $('prog').hidden = true; say(live ? 'Looking' : 'Ready'); } else if (d.type === 'failed') fail('The plate and ID reader', d.message); else eyes.take(e); };
+eyes.w.onmessage = e => { const d = e.data; if (d.type === 'ready') { eyesUp = true; $('prog').hidden = true; moreScripts(); say(live ? 'Looking' : 'Ready'); } else if (d.type === 'failed') fail('The plate and ID reader', d.message); else eyes.take(e); };
+let scriptsUp = false;
+async function moreScripts() { try { const b = []; for (const n of Object.keys(MORE)) b.push(await grab(n)); await eyes.ask({ type: 'scripts', bytes: b }, b.map(x => x.buffer)); scriptsUp = true; } catch (e) { console.error('Other writing systems did not load', e); } }
 eyes.w.onerror = e => fail('The plate and ID reader', e.message);
 grab('zx.wasm').then(b => codes.w.postMessage({ wasm: b.buffer }, [b.buffer]), e => fail('The code reader', e))
   .then(() => Promise.all(Object.keys(SIZE).slice(1).map(grab))).then(b => eyes.w.postMessage({ type: 'files', bytes: b }, b.map(x => x.buffer)), e => fail('The plate and ID reader', e));
@@ -180,13 +182,14 @@ function add(x) {
     if (moved) log = [old, ...log.filter(e => e !== old)]; commit(); return old; }
   const e = { id: now + '-' + Math.random().toString(36).slice(2, 7), ...x, first: now, last: now, seen: 1 }; log.unshift(e); fresh = e; beep(); commit(); return e;
 }
+const scriptItem = s => ({ kind: 'plate', type: 'Number plate', raw: s.raw, title: s.title, latin: s.latin, country: s.country, part: s.part, sure: s.sure !== false, maybe: [], conf: Math.min(.99, s.p), doubts: [] });
 function plateItem(sum, n, regionSum, words, lines) { const d = decode(sum, n); return { kind: 'plate', type: 'Number plate', ...place(d.text, regionSum.map(v => v / n), words, lines), conf: d.conf, doubts: d.doubts }; }
 
 /* ═══ Detail, correcting, options ═══ */
 let open = null;
 function plateFields(e) {
-  const f = [['Country', e.country ? country(e.country) + (e.sure ? '' : ', likely') : 'Not recognised'], ['Region', e.part], ['Could be', (e.maybe || []).map(country).join(', ')]];
-  if (e.fixed) f.push(['Corrected', 'By hand']); else { f.push(['Certainty', Math.round(e.conf * 100) + '% on the weakest character']); if (e.doubts?.length) f.push(['Check', e.doubts.map(d => `character ${d.at}, ${d.ch}` + (d.alt === '_' ? '' : ' or ' + d.alt)).join('\n')]); if (e.note) f.push(['Note', e.note]); }
+  const f = [['Country', e.country ? country(e.country) + (e.sure ? '' : ', likely') : 'Not recognised'], ['Region', e.part], ['Could be', (e.maybe || []).map(country).join(', ')], ['In Latin letters', e.latin]];
+  if (e.fixed) f.push(['Corrected', 'By hand']); else { f.push(['Certainty', Math.round(e.conf * 100) + '% on ' + (e.latin !== undefined ? 'average' : 'the weakest character')]); if (e.doubts?.length) f.push(['Check', e.doubts.map(d => `character ${d.at}, ${d.ch}` + (d.alt === '_' ? '' : ' or ' + d.alt)).join('\n')]); if (e.note) f.push(['Note', e.note]); }
   return f.filter(x => x[1]);
 }
 const fieldsOf = e => e.kind === 'plate' && e.country !== undefined ? plateFields(e) : e.fields;
@@ -203,8 +206,8 @@ $('iopen').onclick = () => { const a = el('a', { href: open.url, target: '_blank
 $('icopy').onclick = () => navigator.clipboard.writeText(open.kind === 'code' ? open.raw : open.kind === 'plate' ? open.title : fieldsOf(open).map(f => f.join(': ')).join('\n')).then(() => 'Copied', () => 'Copy blocked').then(t => { $('icopy').textContent = t; setTimeout(() => $('icopy').textContent = 'Copy', 1500); });
 $('idel').onclick = () => { log = log.filter(e => e !== open); $('info').close(); commit(); };
 $('ecountry').append(new Option('Not known', ''), ...WORLD.map(c => [country(c), c]).sort((a, b) => a[0].localeCompare(b[0])).map(c => new Option(...c)));
-$('iedit').onclick = () => { $('info').close(); $('etext').value = open.title; $('ecountry').value = open.country || ''; $('edit').returnValue = ''; $('edit').showModal(); };
-$('edit').onclose = () => { const v = $('etext').value.toUpperCase().replace(/[^\p{L}\d -]/gu, '').trim(), c = $('ecountry').value; if ($('edit').returnValue !== 'yes' || !v) return; const raw = v.replace(/[ -]/g, ''); Object.assign(open, { was: open.was || open.raw, title: v, raw, part: c === open.country ? open.part : c === 'CH' ? CANTON[raw.slice(0, 2)] || '' : '', country: c, sure: !!c, maybe: [], fixed: true }); commit(); };
+$('iedit').onclick = () => { $('info').close(); $('etext').value = open.title.replace(/[\u202a-\u202e]/g, ''); $('ecountry').value = open.country || ''; $('edit').returnValue = ''; $('edit').showModal(); };
+$('edit').onclose = () => { const v = $('etext').value.toUpperCase().replace(/[^\p{L}\p{M}\p{N} -]/gu, '').trim(), c = $('ecountry').value; if ($('edit').returnValue !== 'yes' || !v) return; const raw = v.replace(/[ -]/g, ''); Object.assign(open, { was: open.was || open.raw, title: v, raw, part: c === open.country ? open.part : c === 'CH' ? CANTON[raw.slice(0, 2)] || '' : '', country: c, sure: !!c, maybe: [], fixed: true }); commit(); };
 $('sound').checked = opt.sound; $('keepdocs').checked = opt.keepdocs; $('keep').value = opt.keep;
 $('opt').addEventListener('change', () => { opt = { sound: $('sound').checked, keepdocs: $('keepdocs').checked, keep: $('keep').value }; put('saio-options', opt); prune(); commit(); });
 $('more').onclick = () => { sureClear = 0; $('clear').textContent = 'Clear all'; $('opt').showModal(); };
@@ -273,6 +276,7 @@ function voteMrz(rows, need) { const key = rows.map(r => r.length).join(), now =
 const onCode = (b, list) => list.some(q => { const m = Math.max(q.h * .6, b.h); return q.x < b.x + b.w && b.x < q.x + q.w && q.y - m < b.y + b.h && b.y < q.y + q.h + m; });
 const trust = new Map(), CHECKED = /^(QRCode|MicroQRCode|rMQRCode|DataMatrix|Aztec|PDF417|MaxiCode|EAN-13|EAN-8|UPC-A|Code128)$/;
 async function gotCode(r, sure) { const k = r.format + r.text, now = Date.now(); if (!sure && !CHECKED.test(r.format)) { const l = trust.get(k); if (trust.size > 200) trust.clear(); trust.set(k, now); if (!l || now - l > 3000 || r.text.length < 3) return null; } const x = await code(r); add(x); return x; }
+const trustOf = r => { let k = 0; r.forEach((v, i) => { if (v > r[k]) k = i; }); return REGIONS[k] === "??" ? 0 : r[k]; };
 const apart = (a, b) => { let p = [...Array(b.length + 1).keys()]; for (let i = 1; i <= a.length; i++) { const r = [i]; for (let j = 1; j <= b.length; j++) r[j] = Math.min(p[j] + 1, r[j - 1] + 1, p[j - 1] + (a[i - 1] !== b[j - 1])); p = r; } return p[b.length]; };
 
 /* ═══ Live camera ═══ */
@@ -311,7 +315,7 @@ async function lookCodes(mine) {
     } catch (e) { console.error(e); await nap(500); } }
 }
 async function look(mine) {
-  let t = null, misses = 0, tick = 0; const begin = () => ({ sum: new Float32Array(370), reg: new Float32Array(66), n: 0, words: {}, lines: [], looks: 0, last: '', same: 0, item: null });
+  let t = null, misses = 0, tick = 0, prev = null; const begin = () => ({ own: {}, ownItem: null, agree: false, sum: new Float32Array(370), reg: new Float32Array(66), n: 0, words: {}, lines: [], looks: 0, last: '', same: 0, item: null });
   while (mine === run) { await nap(15); if (!eyesUp || !video.videoWidth) { await nap(150); continue; }
     try { const r = region(), now = Date.now(); if (now - said > 2500 && !trouble) say('Looking');
       if (tick++ % 2 === 0 || now - mrzAt < 700) { const m = findMrz(video, r.x, r.y, r.w, r.h)[0];
@@ -321,13 +325,20 @@ async function look(mine) {
       const box = b && abs(b.box, r, s), wide = b ? b.box[2] - b.box[0] : 0, inCode = box && Date.now() - codeAt < 1500 && onCode(box, codeBoxes);
       if (box && (b.box[0] < 3 || b.box[1] < 3 || b.box[2] > img.width - 3 || b.box[3] > img.height - 3)) { spot('plate', [box], ''); say('Get the whole plate in view'); continue; }
       if (!b || inCode) { if (++misses > 8) t = null; continue; } misses = 0;
-      const one = decode(b.probs, 1); if (one.text.length < 2 || one.conf < .25) { spot('plate', [box], ''); say(wide < 90 ? 'Move closer or zoom in' : 'Hold steady'); continue; }
-      t ||= begin(); if (t.n && apart(one.text, t.last) > 2) t = begin();
+      const one = decode(b.probs, 1), stays = prev && box.x < prev.x + prev.w && prev.x < box.x + box.w && box.y < prev.y + prev.h && prev.y < box.y + box.h; prev = box; if ((one.text.length < 2 || one.conf < .25) && !(scriptsUp && wide >= 80)) { spot('plate', [box], ''); say(wide < 90 ? 'Move closer or zoom in' : 'Hold steady'); continue; }
+      t ||= begin(); if (t.n && apart(one.text, t.last) > 2 && !(stays && !t.agree)) t = begin();
       if (t.n >= 12) { for (let i = 0; i < 370; i++) t.sum[i] *= .75; for (let i = 0; i < 66; i++) t.reg[i] *= .75; t.n *= .75; }
       b.probs.forEach((v, i) => t.sum[i] += v); b.region.forEach((v, i) => t.reg[i] += v); t.n++;
       const all = decode(t.sum, t.n); t.same = all.text === t.last ? t.same + 1 : 0; t.last = all.text; const sure = t.n >= 3 && t.same >= 2 && all.conf > .6;
+      if (!t.agree && scriptsUp && wide >= 80 && t.n >= 2 && t.looks < 24 && !t.ownItem) { // could be another writing system
+        t.looks++; const res = await eyes.ask({ type: 'text', img, box: b.box, number: all.text, trust: trustOf(t.reg) / t.n }); if (mine !== run) return; t.agree = res.agree; if (res.lines.length) t.lines = res.lines;
+        for (const [c, v] of Object.entries(wordVotes(res.lines, all.text))) t.words[c] = (t.words[c] || 0) + v;
+        if (res.foreign) { const L = res.lines; L.kana = res.kana; const { best, word, native } = otherScript(L); t.native = (t.native || 0) + (native ? 1 : 0); if (word?.code) t.words[word.code] = (t.words[word.code] || 0) + word.s; if (best && best.p > .78) { const o = t.own[best.raw] ||= { n: 0, p: 0 }; o.n++; if (best.p > o.p) { o.p = best.p; o.s = best; } if (o.n >= 3) { t.ownItem = add(scriptItem(o.s)); } } } }
+      if (t.ownItem) { spot('plate', [box], t.ownItem.title); say(where(t.ownItem)); if (wide < 40) t = null; continue; }
+      if (!t.agree && scriptsUp && wide >= 80 && t.looks < 5) { spot('plate', [box], ''); say('Hold steady'); continue; }
+      if (!t.agree && t.native > 2 && all.conf < .9) { spot('plate', [box], ''); say('Get closer to read this plate'); continue; }
       spot('plate', [box], t.item?.title || all.text); if (!sure) { say(wide < 90 ? 'Move closer or zoom in' : 'Hold steady'); continue; }
-      if (t.looks < 10 && wide >= 80 && !Object.values(t.words).some(v => v > 2) && (t.looks < 3 || !t.item?.sure || t.item.country === 'US')) { t.looks++; const L = await eyes.ask({ type: 'text', img, box: b.box }); if (mine !== run) return; if (L.length) t.lines = L; for (const [c, v] of Object.entries(wordVotes(L, all.text))) t.words[c] = (t.words[c] || 0) + v; }
+      if (t.looks < 10 && wide >= 80 && !Object.values(t.words).some(v => v > 2) && (t.looks < 3 || !t.item?.sure || t.item.country === 'US')) { t.looks++; const { lines: L } = await eyes.ask({ type: 'text', img, box: b.box, number: all.text, trust: 1 }); if (mine !== run) return; if (L.length) t.lines = L; for (const [c, v] of Object.entries(wordVotes(L, all.text))) t.words[c] = (t.words[c] || 0) + v; }
       const x = plateItem(t.sum, t.n, t.reg, t.words, t.lines);
       if (t.item && t.item.raw !== x.raw && !t.item.fixed && log.includes(t.item) && Date.now() - t.item.first < 2e4) { log = log.filter(e => e !== t.item); } // the number became clearer
       t.item = add(x); spot('plate', [box], t.item.title); say(where(t.item));
@@ -343,16 +354,18 @@ async function photo(file) {
   const k = Math.min(1, 2600 / Math.max(im.naturalWidth, im.naturalHeight)), c = $('still'), W = c.width = Math.round(im.naturalWidth * k), H = c.height = Math.round(im.naturalHeight * k), g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(im, 0, 0, W, H); URL.revokeObjectURL(u);
   const fit = () => { const z = stage.getBoundingClientRect(), top = 64, h = z.height - top - 44, q = Math.min(z.width / W, h / H); map = { k: q, x: z.left + (z.width - W * q) / 2, y: top + (h - H * q) / 2 }; Object.assign(c.style, { left: map.x + 'px', top: map.y + 'px', width: W * q + 'px', height: H * q + 'px' }); };
   seen = {}; fit(); photo.fit = fit; c.hidden = false; $('hello').hidden = true; $('back').hidden = false; $('tools').hidden = true; say('Reading photo');
-  const full = { x: 0, y: 0, w: W, h: H }, found = [], by = { code: [], seal: [], doc: [], plate: [] }; let err = null;
+  const full = { x: 0, y: 0, w: W, h: H }, found = []; let unread = false; const by = { code: [], seal: [], doc: [], plate: [] }; let err = null;
   while (!codesUp && !trouble) await nap(100);
-  try { for (const q of await readCodes(g.getImageData(0, 0, W, H), full, 1)) { const x = await gotCode(q.hit, true); found.push(x); if (q.box) by[x.kind].push({ ...q.box, label: x.title }); } } catch (e) { err = e; }
+  try { const hits = await readCodes(g.getImageData(0, 0, W, H), full, 1); let again = null;
+    for (const q of hits) { if (!CHECKED.test(q.hit.format)) { if (!again) { const { img, s } = crop(c, full, Math.max(W, H) * .77); again = (await readCodes(img, full, s)).map(x => x.hit.format + x.hit.text); } if (!again.includes(q.hit.format + q.hit.text)) continue; } const x = await gotCode(q.hit, true); found.push(x); if (q.box) by[x.kind].push({ ...q.box, label: x.title }); } } catch (e) { err = e; }
   while (!eyesUp && !trouble) await nap(100);
+  if (eyesUp && !scriptsUp) { say('Loading the other writing systems'); for (let i = 0; i < 200 && !scriptsUp; i++) await nap(150); }
   try {
     for (const w of [1600, 1000, 2400]) { const m = findMrz(c, 0, 0, W, H, w)[0]; if (!m) continue; const f = freeze(c, W, H, m.box, m.h * 2.5), o = findMrz(f, 0, 0, f.width, f.height, 1600)[0], rows = await readMrz(o ? f : c, o || m); if (!rows) continue; const lost = rows.flat().filter(q => q === null).length; if (lost > 3) continue; const d = mrz(rows.map(r => r.map(q => q ?? '<').join(''))); if (d && lost) d.fields.push(['Check', lost + (lost > 1 ? ' characters were' : ' character was') + ' unreadable. Compare the name with the document.']); if (d?.valid) { add(d); found.push(d); by.doc.push({ ...m.box, label: d.title }); break; } }
-    if (!by.doc.length) { const { img, s } = crop(c, full, 2200); for (const b of (await eyes.ask({ type: 'plates', img, photo: true })).reverse()) { const box = abs(b.box, full, s), d = decode(b.probs, 1); if (d.text.length < 2 || d.conf < .3 || onCode(box, by.code)) continue; const L = await eyes.ask({ type: 'text', img, box: b.box }), x = add(plateItem(b.probs, 1, b.region, wordVotes(L, d.text), L)); found.push(x); by.plate.push({ ...box, label: x.title }); } }
+    if (!by.doc.length) { const { img, s } = crop(c, full, 2200); for (const b of (await eyes.ask({ type: 'plates', img, photo: true })).reverse()) { const box = abs(b.box, full, s), d = decode(b.probs, 1); if (onCode(box, by.code)) continue; const res = await eyes.ask({ type: 'text', img, box: b.box, number: d.text, trust: trustOf(b.region) }), L = res.lines; L.kana = res.kana; const own = res.foreign ? otherScript(L) : {}, words = wordVotes(L, d.text); if (own.word?.code) words[own.word.code] = own.word.s; if (!(own.best?.p > .72) && (d.text.length < 2 || d.conf < (own.native ? .9 : .3))) { if (own.native) unread = true; continue; } const x = add(own.best?.p > .72 ? scriptItem(own.best) : plateItem(b.probs, 1, b.region, words, L)); found.push(x); by.plate.push({ ...box, label: x.title }); } }
   } catch (e) { err = e; console.error(e); }
   for (const q in by) if (by[q].length) spot(q, by[q]);
-  say(found.length > 1 ? found.length + ' things read' : found.length ? found[0].kind === 'plate' ? where(found[0]) : found[0].type : trouble || (err ? 'This photo could not be read' : 'Nothing readable found. Get closer and try again.'));
+  say(found.length > 1 ? found.length + ' things read' : found.length ? found[0].kind === 'plate' ? where(found[0]) : found[0].type : trouble || (err ? 'This photo could not be read' : unread ? 'Plate found, but its writing is not clear enough. Get closer.' : 'Nothing readable found. Get closer and try again.'));
   $('tools').hidden = false; $('torch').hidden = true; $('zoom').hidden = true; $('pause').onclick = () => { c.hidden = true; seen = {}; $('zoom').hidden = false; $('pause').onclick = () => stop(); start(); };
 }
 addEventListener('resize', () => !$('still').hidden && photo.fit?.());
@@ -362,6 +375,6 @@ if (!window.claude) {
   navigator.serviceWorker?.register('sw.js').catch(() => {});
   navigator.permissions?.query({ name: 'camera' }).then(p => p.state === 'granted' && !live && start(), () => {});
 }
-self.enableid = { photo, log: () => log, up: () => eyesUp && codesUp, idle: () => !waiting };
+self.enableid = { photo, log: () => log, up: () => eyesUp && codesUp && scriptsUp, idle: () => !waiting };
 }</script>
 </body></html>
