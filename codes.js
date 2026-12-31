@@ -50,7 +50,7 @@ onmessage = async ({ data: d }) => {
   if (d.wasm) { ready = ZXingWASM.prepareZXingModule({ overrides: { wasmBinary: d.wasm }, fireImmediately: true }); await ready; return postMessage({ ready: true }); }
   try {
     await ready; const img = new ImageData(new Uint8ClampedArray(d.buf), d.w, d.h);
-    let r = d.mode === 'dense' ? await dense(img) : await read(img); if (d.mode === 'all' && !r.some(x => x.format === 'PDF417')) r = r.concat(await dense(img));
+    let r = d.mode === 'dense' ? await dense(img) : await read(img); if (d.mode === 'dense' && !r.length) r = await read(img); /* codes wider than the screen */ if (d.mode === 'all' && !r.some(x => x.format === 'PDF417')) r = r.concat(await dense(img));
     postMessage({ id: d.id, value: r });
   } catch (e) { postMessage({ id: d.id, error: String(e && e.message || e) }); }
 };

@@ -5,21 +5,14 @@
 <meta name="claude:search" content="An all-in-one camera scanner for the phone browser. It works out by itself whether it sees a QR code or barcode, a number plate from any country, the machine readable zone of a passport or ID card, or a digital seal, and reads it. Full-screen camera with a transparent glass list of scans in the bottom third, enable.id logo colours: blue, yellow, coral, green.">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="enable.id">
-<meta name="theme-color" content="#080c18"><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap">
-<style>
-:root{color-scheme:dark;--code:#4c86ff;--plate:#feb92c;--doc:#ff6d56;--seal:#1ccf8c;--dim:#c3cadb;--hair:#ffffff24;--t:env(safe-area-inset-top);--b:env(safe-area-inset-bottom)}
-*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
-body{background:#080c18;color:#fff;font:16px/1.4 Geist,"Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:-.01em;user-select:none;-webkit-user-select:none}
-button,input,select{font:inherit;letter-spacing:inherit;color:inherit}
-button{background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation}
-:focus-visible{outline:2px solid #fff;outline-offset:3px;border-radius:8px}
-[hidden]{display:none!important}
-svg{display:block}.g{fill:currentColor}
-.lift{filter:drop-shadow(0 1px 2px #000a) drop-shadow(0 6px 16px #0009)}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style></head><body>
+<meta name="theme-color" content="#f4f4f0"><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Inter+Tight:wght@400;500;600&display=swap">
+<link rel="stylesheet" id="look" href="design-2.css">
+<script>/* Two looks, one app: design-1.css is the first one, design-2.css the current one. To make the first one the standard, change STANDARD to 1. */
+const STANDARD = 2; let wearing = STANDARD; try { wearing = +JSON.parse(localStorage.getItem('saio-options'))?.design || STANDARD; } catch {}
+const wear = n => { wearing = n; document.documentElement.dataset.design = n; const f = 'design-' + n + '.css', l = document.getElementById('look'); if (l.getAttribute('href') !== f) l.href = f; document.querySelector('meta[name=theme-color]').content = n === 1 ? '#080c18' : '#f4f4f0'; }; wear(wearing);
+</script>
+</head><body>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="s-code" viewBox="108 106 100 100"><path d="M114 110h34v18h-16v18h-18zM204 110h-34v18h16v18h18zM114 200h34v-18h-16v-18h-18zM204 200h-34v-18h16v-18h18zM143 141h31v30h-31z"/></symbol>
@@ -27,61 +20,35 @@ svg{display:block}.g{fill:currentColor}
 <symbol id="s-doc" viewBox="106 279 106 106"><path d="M155 290l-45 41 45 40v-25l-17-15 17-16zM206 290l-45 41 45 40v-25l-17-15 17-16z"/></symbol>
 <symbol id="s-seal" viewBox="276 279 104 104"><circle cx="298" cy="331" r="13"/><path fill="none" stroke="currentColor" stroke-width="13" stroke-linecap="round" d="M322 303q22 28 0 56M346 286q40 45 0 90"/></symbol>
 <symbol id="logo" viewBox="80 79 331 329"><rect x="80" y="79" width="155" height="155" rx="32" fill="#125cfb"/><rect x="256" y="79" width="155" height="155" rx="32" fill="#feb92c"/><rect x="80" y="253" width="155" height="155" rx="32" fill="#ff5e45"/><rect x="256" y="253" width="155" height="155" rx="32" fill="#0ab778"/><g fill="#fff" color="#fff"><use href="#s-code" x="108" y="106" width="100" height="100"/><use href="#s-plate" x="276" y="97" width="116" height="116"/><use href="#s-doc" x="106" y="279" width="106" height="106"/><use href="#s-seal" x="276" y="279" width="104" height="104"/></g></symbol>
+<symbol id="i-copy" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="8.5" y="8.5" width="11.5" height="11.5" rx="3"/><path d="M15.5 5.5A2.5 2.5 0 0 0 13 4H7a3 3 0 0 0-3 3v6a2.5 2.5 0 0 0 1.5 2.5"/></g></symbol>
+<symbol id="i-share" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3.5M7.5 8L12 3.5 16.5 8M5 12.5V18a2.5 2.5 0 0 0 2.5 2.5h9A2.5 2.5 0 0 0 19 18v-5.5"/></g></symbol>
+<symbol id="i-open" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 16L19 5M10 5h9v9M19 18.5V19a1.5 1.5 0 0 1-1.5 1.5h-12A1.5 1.5 0 0 1 4 19V7a1.5 1.5 0 0 1 1.5-1.5H6"/></g></symbol>
+<symbol id="i-find" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L20.5 20.5"/></g></symbol>
+<symbol id="i-send" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15M13 6l6 6-6 6"/></g></symbol>
+<symbol id="i-edit" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 19.5l1-4.5L16 4.5l3.5 3.5L9 18.5zM13.5 7l3.5 3.5"/></g></symbol>
+<symbol id="i-phone" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h3.5l1.800 4.5-2.300 1.700a12 12 0 0 0 5.800 5.800l1.700-2.300L20 15.5V19a1.5 1.5 0 0 1-1.5 1.5C11 20.5 3.5 13 3.5 5.5A1.5 1.5 0 0 1 5 4z"/></g></symbol>
+<symbol id="i-chat" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v7a2.5 2.5 0 0 1-2.5 2.5H11l-4.5 4V16A2.5 2.5 0 0 1 4 13.5z"/></g></symbol>
+<symbol id="i-call" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1.200-4A8.200 8.200 0 1 1 8.300 19z"/><path d="M9.300 8.800c-.4 2.800 2.800 6.300 5.900 6l.6-1.600-1.900-1-.9.900c-1-.4-1.900-1.400-2.300-2.300l.8-.9-.8-1.800z"/></g></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5c4.700 0 8.5 3 8.5 7s-3.800 7-8.5 7c-.9 0-1.800-.1-2.600-.3L5 19.5l1-3.700c-1.600-1.300-2.5-3.200-2.5-5.300 0-4 3.800-7 8.5-7z"/><path d="M9 10h6v3.800H9zM10.300 10V8.700a1.700 1.700 0 0 1 3.400 0V10"/></g></symbol>
+<symbol id="i-plane" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 4L3.5 11l6 2.300M20.5 4l-3 15.5-8-6.200M20.5 4L9.5 13.300v5.700l3-3.300"/></g></symbol>
+<symbol id="i-mail" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5.5" width="17" height="13" rx="2.5"/><path d="M4.5 7.5L12 13l7.5-5.5"/></g></symbol>
+<symbol id="i-pin" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21c4-4.5 6.5-7.5 6.5-11a6.5 6.5 0 0 0-13 0c0 3.5 2.5 6.5 6.5 11z"/><circle cx="12" cy="10" r="2.300"/></g></symbol>
+<symbol id="i-more" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="5.5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="18.5" cy="12" r="1"/></g></symbol>
+<symbol id="i-table" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M3.5 9.5h17M3.5 14.5h17M10 9.5v10"/></g></symbol>
+<symbol id="i-text" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5h8L18.5 8v12.5H6zM14 3.5V8h4.5M9 12.5h6.5M9 16h6.5"/></g></symbol>
+<symbol id="i-save" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M5 19.5h14"/></g></symbol>
 </defs></svg>
 
-<style>
-#back{position:fixed;inset:0;overflow:hidden}
-#back i{position:absolute;width:70vmax;height:70vmax;border-radius:50%;opacity:.5;animation:drift 22s ease-in-out infinite alternate}
-#back i:nth-child(1){left:-35vmax;top:-30vmax;background:radial-gradient(#125cfb,#125cfb00 68%)}
-#back i:nth-child(2){right:-38vmax;top:-26vmax;background:radial-gradient(#feb92c,#feb92c00 66%);opacity:.32;animation-delay:-6s}
-#back i:nth-child(3){left:-34vmax;bottom:-28vmax;background:radial-gradient(#ff5e45,#ff5e4500 66%);opacity:.4;animation-delay:-12s}
-#back i:nth-child(4){right:-34vmax;bottom:-32vmax;background:radial-gradient(#0ab778,#0ab77800 66%);opacity:.42;animation-delay:-17s}
-@keyframes drift{to{transform:translate(5vmax,4vmax) scale(1.08)}}
-#video,#over{position:fixed;inset:0;width:100%;height:100%}#video{object-fit:cover;transform-origin:50% 33.3%}
-#still{position:fixed}#over{pointer-events:none}
-#shade{position:fixed;inset:0;pointer-events:none;background:linear-gradient(#080c1899,#080c1800 18%)}
-#stage{position:fixed;left:0;right:0;top:0;height:66.67%}
-#hello{position:absolute;inset:calc(64px + var(--t)) 0 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(12px,3vh,26px);padding:0 28px;text-align:center}
-#mark{width:clamp(104px,19vh,168px);height:clamp(104px,19vh,168px);overflow:visible;filter:drop-shadow(0 18px 26px #0009)}
-/* One round lasts 7 s: the tiles open like a lens, each sign does what it stands for, and they close again */
-#mark *{transform-box:fill-box;transform-origin:center}
-#mark .t{animation:7s cubic-bezier(.5,0,.2,1) infinite}
-#mark .t1{animation-name:o1}#mark .t2{animation-name:o2}#mark .t3{animation-name:o3}#mark .t4{animation-name:o4}
-@keyframes o1{0%,8%,92%,100%{transform:none}20%,80%{transform:translate(-20px,-20px) rotate(-5deg)}}
-@keyframes o2{0%,9%,92%,100%{transform:none}21%,80%{transform:translate(20px,-20px) rotate(5deg)}}
-@keyframes o3{0%,10%,92%,100%{transform:none}22%,80%{transform:translate(-20px,20px) rotate(5deg)}}
-@keyframes o4{0%,11%,92%,100%{transform:none}23%,80%{transform:translate(20px,20px) rotate(-5deg)}}
-#mark .br{animation:br 7s cubic-bezier(.3,0,.1,1) infinite}@keyframes br{0%,22%,40%,100%{transform:none}27%{transform:scale(1.28)}33%{transform:scale(.86)}}
-#mark .dot{animation:dot 7s infinite}@keyframes dot{0%,31%,42%,100%{transform:none}35%{transform:scale(1.5)}}
-#mark .car{animation:car 7s cubic-bezier(.3,0,.1,1) infinite}@keyframes car{0%,36%{transform:none;opacity:1}43%{transform:translateX(70px);opacity:0}43.1%{transform:translateX(-70px);opacity:0}52%,100%{transform:none;opacity:1}}
-#mark .ch{animation:ch 7s ease-in-out infinite}#mark .c1{animation-delay:.12s}@keyframes ch{0%,50%,72%,100%{transform:none;opacity:1}55%{transform:translateX(-13px);opacity:.35}60%{transform:none;opacity:1}65%{transform:translateX(-13px);opacity:.35}}
-#mark .w{animation:w 7s ease-out infinite}#mark .w2{animation-delay:.16s}@keyframes w{0%,62%,84%,100%{opacity:1;transform:none}65%{opacity:0;transform:translateX(-12px) scale(.6)}71%{opacity:1;transform:none}74%{opacity:0;transform:translateX(-12px) scale(.6)}80%{opacity:1;transform:none}}
-#hello.go #mark .t{transition:transform .42s cubic-bezier(.5,0,.8,.4),opacity .42s;animation:none;opacity:0}#hello.go .t1{transform:translate(-190px,-190px) rotate(-40deg)}#hello.go .t2{transform:translate(190px,-190px) rotate(40deg)}#hello.go .t3{transform:translate(-190px,190px) rotate(40deg)}#hello.go .t4{transform:translate(190px,190px) rotate(-40deg)}
-#hello.go p,#hello.go button{opacity:0;transition:opacity .25s}
-@keyframes float{50%{transform:translateY(-8px)}}
-#hello p{margin:0;max-width:30ch;font-size:18px;line-height:1.4;text-wrap:balance}
-#go{display:grid;justify-items:center;gap:10px;font-weight:600;font-size:17px;min-width:120px}
-#go i{width:74px;height:74px;border-radius:50%;border:4px solid #fff;display:grid;place-items:center;transition:transform .2s}
-#go i::after{content:"";width:54px;height:54px;border-radius:50%;background:#fff}#go:active i{transform:scale(.93)}
-header{position:fixed;left:0;right:0;top:0;padding:calc(10px + var(--t)) 10px 0 18px;display:flex;align-items:center;gap:10px}
-header>svg{width:32px;height:32px;flex:none}header h1{flex:1;margin:0;font-size:23px;font-weight:600;letter-spacing:-.035em}
-.ic{width:48px;height:48px;display:grid;place-items:center;flex:none}
-.ic svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-.ic[aria-pressed=true]{color:var(--plate)}
-#tools{position:absolute;right:10px;bottom:10px;display:grid;gap:4px;animation:float 7s ease-in-out infinite}
-#tools b{font-weight:600;font-size:18px}
-#say{position:absolute;left:18px;right:70px;bottom:18px;margin:0;font-weight:500;text-shadow:0 1px 3px #000,0 2px 18px #000}
-</style>
 <div id="back" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
 <video id="video" playsinline muted autoplay hidden></video><canvas id="still" hidden></canvas>
 <div id="shade"></div><canvas id="over"></canvas>
 <main id="stage" aria-label="Camera">
-  <div id="hello"><svg id="mark" viewBox="50 49 391 389" aria-hidden="true">
+  <div id="hello"><div id="orbit"><i class="o o1"></i><i class="o o2"></i><i class="o o3"></i><span class="s s1" data-k="code"><b><u>Codes</u></b></span><span class="s s2" data-k="plate"><b><u>Plates</u></b></span><span class="s s3" data-k="doc"><b><u>IDs</u></b></span><span class="s s4" data-k="seal"><b><u>Seals</u></b></span><svg id="mark" viewBox="50 49 391 389" aria-hidden="true">
     <clipPath id="tile2"><rect x="256" y="79" width="155" height="155" rx="32"/></clipPath><g class="t t1"><rect x="80" y="79" width="155" height="155" rx="32" fill="#125cfb"/><g fill="#fff"><g class="br"><path d="M114 110h34v18h-16v18h-18z"/><path d="M204 110h-34v18h16v18h18z"/><path d="M114 200h34v-18h-16v-18h-18z"/><path d="M204 200h-34v-18h16v-18h18z"/></g><path class="dot" d="M143 141h31v30h-31z"/></g></g>
     <g class="t t2"><rect x="256" y="79" width="155" height="155" rx="32" fill="#feb92c"/><g clip-path="url(#tile2)"><g class="car"><path fill="#fff" fill-rule="evenodd" d="M297 119h74q18 0 18 18v36q0 18-18 18h-74q-18 0-18-18v-36q0-18 18-18zm11 15v42h68v-42z"/></g></g></g>
     <g class="t t3"><rect x="80" y="253" width="155" height="155" rx="32" fill="#ff5e45"/><g fill="#fff"><path class="ch c1" d="M155 290l-45 41 45 40v-25l-17-15 17-16z"/><path class="ch c2" d="M206 290l-45 41 45 40v-25l-17-15 17-16z"/></g></g>
-    <g class="t t4"><rect x="256" y="253" width="155" height="155" rx="32" fill="#0ab778"/><g fill="none" stroke="#fff" stroke-width="13" stroke-linecap="round"><circle cx="298" cy="331" r="13" fill="#fff" stroke="none"/><path class="w w1" d="M322 303q22 28 0 56"/><path class="w w2" d="M346 286q40 45 0 90"/></g></g></svg><p id="msg">Point at any code, number plate, passport or ID card. It recognises what it is and reads it.</p><button id="go" class="lift"><i></i>Start camera</button></div>
-  <p id="say" role="status"></p>
+    <g class="t t4"><rect x="256" y="253" width="155" height="155" rx="32" fill="#0ab778"/><g fill="none" stroke="#fff" stroke-width="13" stroke-linecap="round"><circle cx="298" cy="331" r="13" fill="#fff" stroke="none"/><path class="w w1" d="M322 303q22 28 0 56"/><path class="w w2" d="M346 286q40 45 0 90"/></g></g></svg></div><p id="msg">Point at any code, number plate, passport or ID card. It recognises what it is and reads it.</p><button id="go" class="lift"><i></i>Start camera</button></div>
+  <p id="say" role="status"></p><a id="hand" target="_blank" rel="noopener" hidden></a>
   <div id="tools" class="lift" hidden>
     <button class="ic" id="torch" hidden aria-pressed="false" aria-label="Light"><svg viewBox="0 0 24 24"><path d="M13 2L5 13.5h6L10 22l9-12.5h-6z"/></svg></button>
     <button class="ic" id="zoom" aria-label="Zoom"><b>1×</b></button>
@@ -93,66 +60,54 @@ header>svg{width:32px;height:32px;flex:none}header h1{flex:1;margin:0;font-size:
   <button class="ic" id="more" aria-label="Options"><svg viewBox="0 0 24 24"><path d="M4 8h9M19 8h1M4 16h1M11 16h9"/><circle cx="16" cy="8" r="2.6"/><circle cx="8" cy="16" r="2.6"/></svg></button>
   <input id="file" type="file" accept="image/*" multiple hidden></header>
 
-<style>
-#sheet{position:fixed;left:0;right:0;bottom:0;top:66.67%;display:flex;flex-direction:column;background:linear-gradient(#0b112247,#0b112299);-webkit-backdrop-filter:blur(26px) saturate(1.6);backdrop-filter:blur(26px) saturate(1.6);border-radius:28px 28px 0 0;box-shadow:inset 0 1px 0 #ffffff3d,0 -20px 60px #0005;transition:top .38s cubic-bezier(.2,.8,.2,1)}
-#sheet.up{top:calc(70px + var(--t));background:linear-gradient(#0b112299,#0b1122d9)}#sheet.drag{transition:none}
-#grip{height:26px;width:100%;flex:none;display:grid;place-items:center;touch-action:none}#grip::after{content:"";width:42px;height:5px;border-radius:3px;background:#ffffff80}
-#prog{position:absolute;left:28px;right:28px;top:0;height:2px;overflow:hidden}#prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,#125cfb,#0ab778,#feb92c,#ff5e45);transition:width .2s}
-#tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:0 10px 4px;flex:none}
-#tabs button{min-height:46px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:13px;font-weight:500;color:#e3e7f1;transition:color .25s}
-#tabs svg{width:20px;height:20px}#tabs button[aria-pressed=true]{color:var(--c,#fff);font-weight:600}
-#tabs button.hot svg{color:var(--c);filter:drop-shadow(0 0 9px var(--c));transform:scale(1.18)}#tabs svg{transition:transform .25s,filter .25s}
-#q{display:none;margin:4px 20px 6px;height:44px;border:0;border-bottom:1px solid var(--hair);border-radius:0;background:none;padding:0;outline-offset:0}.up #q{display:block}#q::placeholder{color:var(--dim)}
-#list{flex:1;overflow-y:auto;overscroll-behavior:contain;list-style:none;margin:0;padding:0 20px calc(14px + var(--b));-webkit-mask:linear-gradient(#0000,#000 10px);mask:linear-gradient(#0000,#000 10px)}
-#list button{width:100%;display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:14px;align-items:center;text-align:start;padding:11px 0;border-bottom:1px solid var(--hair)}
-#list li:last-child button{border:0}#list svg{width:28px;height:28px;color:var(--c)}
-#list b{display:block;font-size:19px;font-weight:600;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#list small{display:block;font-size:14px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#list time{font-size:13px;color:var(--dim)}
-#list li.new{animation:in .5s cubic-bezier(.2,.9,.2,1)}@keyframes in{from{opacity:0;transform:translateY(-22px) scale(.97)}}
-#none{margin:10px 24px;color:#e3e7f1;max-width:46ch}
-[data-k=code]{--c:var(--code)}[data-k=plate]{--c:var(--plate)}[data-k=doc]{--c:var(--doc)}[data-k=seal]{--c:var(--seal)}
-@media (min-aspect-ratio:1/1){#stage{right:38%;height:100%}#video{transform-origin:31% 50%}#sheet,#sheet.up{left:62%;top:calc(66px + var(--t));border-radius:28px 0 0 0}#q{display:block}#grip{pointer-events:none}#grip::after{display:none}}
-</style>
 <section id="sheet" aria-label="Scans"><div id="prog"><i></i></div>
   <button id="grip" aria-label="Expand or shrink the list" aria-expanded="false"></button>
   <div id="tabs"></div>
-  <input id="q" type="search" placeholder="Search scans" aria-label="Search scans" autocomplete="off">
+  <div id="bar"><input id="q" type="search" placeholder="Search scans" aria-label="Search scans" autocomplete="off"><button id="bexp">Export</button><button id="bsend">Send to</button></div>
   <p id="none"></p><ul id="list"></ul></section>
 
-<style>
-dialog{position:fixed;inset:auto 0 0;margin:0 auto;width:min(520px,100%);max-width:none;max-height:88%;overflow-y:auto;border:0;border-radius:28px 28px 0 0;padding:24px 22px calc(18px + var(--b));color:#fff;background:#0d1428bf;-webkit-backdrop-filter:blur(34px) saturate(1.6);backdrop-filter:blur(34px) saturate(1.6);box-shadow:inset 0 1px 0 #ffffff3d}
-dialog[open]{animation:up .34s cubic-bezier(.2,.8,.2,1)}@keyframes up{from{transform:translateY(60px);opacity:0}}
-dialog::backdrop{background:#04071066}
-dialog h2{margin:0;font-size:32px;line-height:1.1;font-weight:600;letter-spacing:-.035em;overflow-wrap:anywhere;user-select:text;-webkit-user-select:text}
-#kind{display:flex;align-items:center;gap:8px;margin:0 0 10px;color:var(--c);font-weight:600}#kind svg{width:22px;height:22px}
-#seal{margin:12px 0 0;font-weight:600;font-size:18px}.s-ok{color:#3fe0a2!important}.s-half{color:#ffd27a!important}.s-bad{color:#ff8a78!important;font-weight:600}
-#face{max-width:150px;border-radius:14px;margin-top:14px}
-dl{margin:16px 0 8px}dl div{display:grid;grid-template-columns:8.6em minmax(0,1fr);gap:12px;padding:9px 0;border-top:1px solid var(--hair)}dt{color:var(--dim)}dd{margin:0;font-weight:500;overflow-wrap:anywhere;white-space:pre-wrap;user-select:text;-webkit-user-select:text}
-summary{min-height:44px;display:flex;align-items:center;color:var(--dim);cursor:pointer}pre{margin:0 0 10px;font:13px/1.5 ui-monospace,Menlo,monospace;white-space:pre-wrap;overflow-wrap:anywhere;user-select:text;-webkit-user-select:text}
-.row{display:flex;flex-wrap:wrap;gap:2px 24px;margin-top:8px}.row button{min-height:48px;font-weight:600}.row .end{margin-left:auto}.row .red{color:#ff8a78}
-label{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:52px;border-top:1px solid var(--hair)}
-label input[type=checkbox]{appearance:none;flex:none;width:50px;height:30px;margin:0;border-radius:15px;background:#ffffff38;position:relative;transition:background .2s;cursor:pointer}label input[type=checkbox]::after{content:"";position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .2s}label input:checked{background:#0ab778!important}label input:checked::after{transform:translateX(20px)}
-select,#etext{min-height:44px;border:0;border-bottom:1px solid #ffffff59;border-radius:0;background:none;max-width:62%}option{background:#0d1428}#etext{width:100%;max-width:none;font-size:34px;font-weight:600;text-transform:uppercase;margin-bottom:8px}
-.fine{color:var(--dim);font-size:14px;margin:6px 0 0}
-</style>
-<dialog id="info"><p id="kind"></p><h2 tabindex="-1" style="outline:none"></h2><p id="seal" hidden></p><img id="face" alt="Face image stored in the seal" hidden><dl></dl><details><summary>Raw data</summary><pre></pre></details>
-  <div class="row"><button id="iopen">Open link</button><button id="icopy">Copy</button><button id="iedit">Correct</button><button id="idel" class="red">Delete</button><button id="iclose" class="end">Done</button></div></dialog>
+<dialog id="info"><div id="card"><p id="kind"></p><h2 tabindex="-1" style="outline:none"></h2><p id="sub"></p><p id="seal" hidden></p><img id="face" alt="" hidden></div><div id="acts" class="tiles"></div>
+  <section id="online"><h3>Found online</h3><p id="lstate"></p><dl></dl></section>
+  <section><h3>Fields</h3><dl id="fields"></dl></section>
+  <section id="paper"><h3>Printed around it</h3><dl></dl></section>
+  <section id="web"><h3>Look it up</h3><div></div></section>
+  <details><summary>Raw data</summary><pre></pre></details><p class="fine" id="sent"></p>
+  <div class="row"><button id="idel" class="red">Delete</button><button id="iclose" class="end">Done</button></div></dialog>
+<dialog id="act"><p id="alabel"></p><h2 tabindex="-1" style="outline:none"></h2><div id="aall" class="seg" hidden><button aria-pressed="true">Result only</button><button aria-pressed="false">All fields</button></div><div class="tiles"></div><div class="row"><button id="aclose" class="end">Done</button></div></dialog>
+<dialog id="exp"><h2>Export</h2><div class="tiles"></div><p class="fine">Excel gets five sheets: All, Codes, Plates, IDs and Seals, with a column for every field. CSV holds one table: <span id="which"></span>.</p><div class="row"><button class="end" value="x">Done</button></div></dialog>
+<dialog id="dest"><h2>Send every scan</h2><p class="fine">Paste a link and each new scan goes there by itself. It works with Google Sheets, Microsoft Forms, Google Forms, and any address that takes data, such as Make, Zapier or Power Automate.</p>
+  <input id="dlink" type="url" inputmode="url" placeholder="https://" aria-label="Link that receives the scans" autocomplete="off" autocapitalize="off" spellcheck="false"><p id="dstate" role="status"></p>
+  <div id="dopts" hidden><label>Send new scans<input id="don" type="checkbox"></label><label>Codes<input data-kind="code" type="checkbox"></label><label>Plates<input data-kind="plate" type="checkbox"></label><label>IDs<input data-kind="doc" type="checkbox"></label><label>Seals<input data-kind="seal" type="checkbox"></label><p class="fine">IDs and seals hold personal data. Switch them on only if the people concerned know and the sheet is yours.</p><div class="row"><button id="dtest">Test the link</button><button id="dold">Send earlier scans</button><a id="dopen" target="_blank" rel="noopener" hidden>Open the sheet</a></div></div>
+  <details><summary>Set up Google Sheets, 3 minutes</summary><ol><li>Open or create your sheet on a computer.</li><li>In its menu choose Extensions, then Apps Script.</li><li>Delete what is there, paste this script, and save. <button id="gcopy" class="go">Copy the script</button></li><li>Choose Deploy, New deployment. Pick the type Web app. Set “Execute as” to Me and “Who has access” to Anyone. Press Deploy and allow it.</li><li>Copy the web app link that ends in /exec, send it to your phone, and paste it above.</li></ol><p class="fine">The tabs All, Codes, Plates, IDs and Seals are made with the first scan. “Anyone” means anyone who has this long link can add rows. They cannot read your sheet. Keep the link private.</p></details>
+  <details><summary>Set up Microsoft Forms or Google Forms</summary><ol><li>Make a form with text questions, for example Result, Type and Details.</li><li>In the ⋯ menu of the form choose “Get pre-filled URL” (Google: “Pre-fill form”).</li><li>As answers type these words in capitals: RESULT, TYPE, DETAILS. You can also use KIND, TIME and RAW.</li><li>Copy the link you get and paste it above.</li></ol><p class="fine">After a scan a button appears. It opens the form with everything filled in, and you press Submit. Forms does not accept answers without that tap. To fill an Excel file without tapping, use a Power Automate flow that starts with a web request, and paste its link here.</p></details>
+  <div class="row"><button class="end" value="x">Done</button></div></dialog>
 <dialog id="edit"><form method="dialog"><h2 style="font-size:22px;margin-bottom:12px">Correct plate</h2><input id="etext" aria-label="Number" maxlength="14" autocapitalize="characters" autocomplete="off" spellcheck="false"><label>Country<select id="ecountry"></select></label><div class="row"><button value="no" formnovalidate>Cancel</button><button value="yes" class="end">Save</button></div></form></dialog>
 <dialog id="opt"><form method="dialog"><h2 style="margin-bottom:14px">Options</h2>
+  <button type="button" class="line" id="oexp"><span>Export</span><i>Excel or CSV</i></button><button type="button" class="line" id="odest"><span>Send scans to</span><i id="odname">Nothing yet</i></button>
+  <label>Look up books and products online<input id="online2" type="checkbox"></label><label>Read the text printed around a scan<input id="print" type="checkbox"></label>
+  <label>Design<select id="design"><option value="2">New</option><option value="1">First</option></select></label>
   <label>Beep on a new scan<input id="sound" type="checkbox"></label>
   <label>Vibrate on a new scan<input id="buzz" type="checkbox"></label>
   <label>Keep ID documents after closing<input id="keepdocs" type="checkbox"></label>
   <label>Delete scans after<select id="keep"><option value="0">Never</option><option value="1">1 day</option><option value="7">7 days</option><option value="30">30 days</option></select></label>
-  <p class="fine">Pictures are read on this device and never uploaded. Unless you switch it on, passports, ID cards and seals disappear when you close the page. Seals are checked against the root certificates of 120 countries.</p>
+  <p class="fine">Pictures are read on this device and never uploaded. The online lookup sends only the number of a book or product to Open Library, Google Books or Open Food Facts. Unless you switch it on, passports, ID cards and seals disappear when you close the page. Seals are checked against the root certificates of 120 countries.</p>
   <label>Seal signer certificates<button type="button" id="addcert" style="min-height:44px;font-weight:600">Add file</button></label><input id="fcert" type="file" multiple hidden>
   <p class="fine" id="certs" role="status"></p>
   <p class="fine">Many seals name their signer without including its certificate. Germany offers them on the <a href="https://www.bsi.bund.de/EN/Themen/Oeffentliche-Verwaltung/Elektronische-Identitaeten/Public-Key-Infrastrukturen/CSCA/Root_Cert_Germany/Root_Certificate_node.html" target="_blank" rel="noopener" style="color:#fff">BSI page</a>. Add the downloaded file here: ZIP, CER, PEM or a master list.</p>
-  <div class="row"><button type="button" id="csv">Export CSV</button><button type="button" id="clear" class="red">Clear all</button><button class="end">Done</button></div></form></dialog>
+  <div class="row"><button type="button" id="clear" class="red">Clear all</button><button class="end">Done</button></div></form></dialog>
 
-<script src="parse.js"></script><script src="plates.js"></script><script src="scripts.js"></script>
+<script src="parse.js"></script><script src="content.js"></script><script src="send.js"></script><script src="plates.js"></script><script src="scripts.js"></script>
 <script type="module">{
 const $ = id => document.getElementById(id), video = $('video'), over = $('over'), stage = $('stage');
 const KIND = { code: ['Codes', '#4c86ff'], plate: ['Plates', '#feb92c'], doc: ['IDs', '#ff6d56'], seal: ['Seals', '#1ccf8c'] };
+const icon = k => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), u = document.createElementNS(s.namespaceURI, 'use'); u.setAttribute('href', '#i-' + k); s.setAttribute('aria-hidden', 'true'); s.append(u); return s; };
+// One tile: a round-cornered button with a sign and a word. It is a link when it leads somewhere.
+function tile(name, sign, to) { const t = typeof to === 'string' ? el('a', { href: to }) : el('button', { type: 'button' }); if (typeof to === 'string') { if (/^https?:/.test(to)) { t.target = '_blank'; t.rel = 'noopener noreferrer'; } } else t.onclick = () => to(t); const w = el('span', { textContent: name }); t.append(el('i', {}, icon(sign)), w); t.word = x => { w.textContent = x; setTimeout(() => w.textContent = name, 1600); }; return t; }
+const copy = (text, t) => navigator.clipboard.writeText(text).then(() => t.word('Copied'), () => { const a = el('textarea', { value: text }); a.style.cssText = 'position:fixed;opacity:0'; (t.closest('dialog') || document.body).append(a); a.select(); let ok = false; try { ok = document.execCommand('copy'); } catch {} a.remove(); t.word(ok ? 'Copied' : 'Blocked'); });
+async function handOver(name, data, type) { // gives the person a file, whatever this browser allows
+  if (window.claude?.use) { const d = await claude.use('downloads'); if (d) try { await d.save({ filename: name, data }); return ''; } catch (e) { console.error(e); return 'Not saved'; } }
+  const f = new File([data], name, { type }); if (navigator.canShare?.({ files: [f] }) && matchMedia('(pointer:coarse)').matches) try { await navigator.share({ files: [f] }); return ''; } catch (e) { if (e.name === 'AbortError') return ''; }
+  const a = el('a', { href: URL.createObjectURL(f), download: name }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 6e4); return 'Saved'; }
 const el = (t, p, ...k) => { const e = Object.assign(document.createElement(t), p); e.append(...k); return e; };
 const glyph = k => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), u = document.createElementNS(s.namespaceURI, 'use'); u.setAttribute('href', '#s-' + k); s.setAttribute('class', 'g'); s.setAttribute('aria-hidden', 'true'); s.append(u); return s; };
 let said = 0; const say = t => { if ($('say').textContent !== t) $('say').textContent = t; said = Date.now(); };
@@ -186,18 +141,18 @@ grab('zx.wasm').then(b => codes.w.postMessage({ wasm: b.buffer }, [b.buffer]), e
 /* ═══ Results. Same storage as ScannerAllinOne, so earlier scans show up here ═══ */
 const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
 const put = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
-let opt = { sound: true, buzz: true, keepdocs: false, keep: '0', ...load('saio-options', {}) }, log = load('saio-results', []), tab = 'all', fresh = null, sureClear = 0;
+let opt = { sound: true, buzz: true, keepdocs: false, keep: '0', online: true, print: true, design: STANDARD, ...load('saio-options', {}) }, log = load('saio-results', []), tab = 'all', fresh = null, sureClear = 0;
 const prune = () => { const d = +opt.keep; if (d) log = log.filter(e => Date.now() - e.last < d * 864e5); };
-const commit = () => { put('saio-results', log.filter(e => opt.keepdocs || !['doc', 'seal'].includes(e.kind)).slice(0, 2000)); draw(); };
+const commit = () => { put('saio-results', log.filter(e => opt.keepdocs || !['doc', 'seal'].includes(e.kind)).slice(0, 2000)); draw(); later(); };
 const keyOf = x => x.kind + '|' + (x.kind === 'doc' ? x.fields.find(f => /no\.$/.test(f[0]))?.[1] || x.raw : x.raw);
 const where = e => e.country !== undefined ? (flag(e.country) + ' ' + placeName(e)).trim() : e.name || e.type;
 const when = t => { const s = (Date.now() - t) / 1000; return s < 60 ? 'now' : s < 3600 ? (s / 60 | 0) + ' min' : new Date(t).toDateString() === new Date().toDateString() ? new Date(t).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : new Date(t).toLocaleDateString([], { day: 'numeric', month: 'short' }); };
 function draw() {
-  const q = $('q').value.toLowerCase().replace(/\s/g, ''), list = log.filter(e => (tab === 'all' || e.kind === tab) && (!q || [e.title, where(e), e.type, e.raw, ...(e.fields || []).flat()].join('|').toLowerCase().replace(/\s/g, '').includes(q)));
+  const q = $('q').value.toLowerCase().replace(/\s/g, ''), list = log.filter(e => (tab === 'all' || e.kind === tab) && (!q || [e.title, where(e), e.type, e.raw, e.found?.title, ...(e.print || []), ...(e.fields || []).flat()].join('|').toLowerCase().replace(/\s/g, '').includes(q)));
   if (!$('tabs').childNodes.length) for (const k of ['all', ...Object.keys(KIND)]) { const b = el('button', { onclick: () => { tab = k; draw(); } }); b.dataset.k = k; if (k === 'all') { b.append(el('span')); b.style.justifyContent = 'flex-end'; b.style.paddingBottom = '4px'; } else b.append(glyph(k), el('span')); $('tabs').append(b); }
-  for (const b of $('tabs').children) { const k = b.dataset.k, n = k === 'all' ? log.length : log.filter(e => e.kind === k).length; b.lastChild.textContent = (k === 'all' ? 'All' : KIND[k][0]) + (n ? ' ' + n : ''); b.setAttribute('aria-pressed', tab === k); }
-  $('list').replaceChildren(...list.slice(0, 150).map(e => { const b = el('button', { onclick: () => show(e) }, glyph(e.kind), el('span', {}, el('b', { textContent: e.title }), el('small', { textContent: e.kind === 'plate' ? where(e) : e.sig ? STATE[e.sig.state] + ' · ' + e.type : e.type, className: e.sig ? 's-' + e.sig.state : '' })), el('time', { textContent: when(e.last) })); const li = el('li', { className: e === fresh ? 'new' : '' }, b); li.dataset.k = e.kind; return li; })); fresh = null;
-  $('none').hidden = !!list.length; $('none').textContent = log.length ? 'Nothing matches.' : 'Scans appear here by themselves. Nothing to choose, nothing to press.';
+  for (const b of $('tabs').children) { const k = b.dataset.k, n = k === 'all' ? log.length : log.filter(e => e.kind === k).length; b.lastChild.replaceChildren(k === 'all' ? 'All' : KIND[k][0], ...(n ? [el('i', { textContent: n })] : [])); b.setAttribute('aria-pressed', tab === k); }
+  $('list').replaceChildren(...list.slice(0, 150).map(e => { const b = el('button', { onclick: () => show(e) }, glyph(e.kind), el('span', {}, el('b', { textContent: e.found?.title || e.title }), el('small', { textContent: e.kind === 'plate' ? where(e) : e.found?.title ? e.type + ' · ' + e.title : e.head ? e.type + ' · ' + e.head : e.sig ? STATE[e.sig.state] + ' · ' + e.type : e.type, className: e.sig ? 's-' + e.sig.state : '' })), el('time', { textContent: when(e.last) })); const li = el('li', { className: e === fresh ? 'new' : '' }, b); li.dataset.k = e.kind; return li; })); fresh = null;
+  $('sheet').classList.toggle('none', !log.length); $('none').hidden = !!list.length; $('none').textContent = log.length ? 'Nothing matches.' : 'Scans appear here by themselves. Nothing to choose, nothing to press.';
 }
 let ac, pulse = 0;
 // Android vibrates on request. iPhones have no such command for web pages; older iOS versions tick when a hidden switch flips.
@@ -205,11 +160,12 @@ const TAP = { code: [28], plate: [24, 40, 24], doc: [45], seal: [18, 30, 18, 30,
 function buzz(kind) { if (!opt.buzz) return; try { if (navigator.vibrate) return void navigator.vibrate(TAP[kind] || 30); const l = el('label', { ariaHidden: 'true' }), i = el('input', { type: 'checkbox' }); i.setAttribute('switch', ''); l.style.cssText = 'position:fixed;opacity:0;pointer-events:none;left:-99px'; l.append(i); document.body.append(l); l.click(); l.remove(); } catch {} }
 function beep(kind) { pulse = performance.now(); buzz(kind); if (!opt.sound || !ac) return; const t = ac.currentTime; (kind === 'bad' ? [330, 247] : [880, 1320]).forEach((f, i) => { const o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = f; g.gain.setValueAtTime(0, t + i * .07); g.gain.linearRampToValueAtTime(.13, t + i * .07 + .01); g.gain.exponentialRampToValueAtTime(.001, t + i * .07 + .16); o.connect(g).connect(ac.destination); o.start(t + i * .07); o.stop(t + i * .07 + .18); }); }
 function add(x) {
+  if (x.kind === 'doc') x = enrichDoc(x);
   const now = Date.now(), k = keyOf(x), old = log.find(e => keyOf(e) === k || (x.kind === 'plate' && e.kind === 'plate' && e.was === x.raw));
   if (old) { if (now - old.last > 3e4) { old.seen = (old.seen || 1) + 1; beep(x.kind); } const moved = log[0] !== old, stale = now - old.last > 5e3; old.last = now;
     if (x.kind === 'plate' && !old.fixed && ((x.sure && !old.sure) || (!old.part && x.part && x.country === old.country) || old.country === undefined || x.conf > old.conf + .05)) Object.assign(old, x); else if (x.kind === 'doc' && x.q > (old.q || 0) + .01) Object.assign(old, { title: x.title, fields: x.fields, raw: x.raw, q: x.q }); else if (!moved && !stale) return old;
     if (moved) log = [old, ...log.filter(e => e !== old)]; commit(); return old; }
-  const e = { id: now + '-' + Math.random().toString(36).slice(2, 7), ...x, first: now, last: now, seen: 1 }; log.unshift(e); fresh = e; beep(x.sig?.state === 'bad' ? 'bad' : x.kind); commit(); return e;
+  const e = { id: now + '-' + Math.random().toString(36).slice(2, 7), ...x, first: now, last: now, seen: 1 }; log.unshift(e); fresh = e; beep(x.sig?.state === 'bad' ? 'bad' : x.kind); commit(); after(e); return e;
 }
 const scriptItem = s => ({ kind: 'plate', type: 'Number plate', raw: s.raw, title: s.title, latin: s.latin, country: s.country, part: s.part, sure: s.sure !== false, maybe: [], conf: Math.min(.99, s.p), doubts: [] });
 function plateItem(sum, n, regionSum, words, lines) { const d = decode(sum, n); return { kind: 'plate', type: 'Number plate', ...place(d.text, regionSum.map(v => v / n), words, lines), conf: d.conf, doubts: d.doubts }; }
@@ -219,40 +175,107 @@ let open = null;
 function plateFields(e) {
   const f = [['Country', e.country ? country(e.country) + (e.sure ? '' : ', likely') : 'Not recognised'], ['Region', e.part], ['Could be', (e.maybe || []).map(country).join(', ')], ['In Latin letters', e.latin]];
   if (e.fixed) f.push(['Corrected', 'By hand']); else { f.push(['Certainty', Math.round(e.conf * 100) + '% on ' + (e.latin !== undefined ? 'average' : 'the weakest character')]); if (e.doubts?.length) f.push(['Check', e.doubts.map(d => `character ${d.at}, ${d.ch}` + (d.alt === '_' ? '' : ' or ' + d.alt)).join('\n')]); if (e.note) f.push(['Note', e.note]); }
-  return f.filter(x => x[1]);
+  const out = f.filter(x => x[1]); out.splice(e.part ? 2 : 1, 0, ...plateParts(e)); return out;
 }
 const fieldsOf = e => e.kind === 'plate' && e.country !== undefined ? plateFields(e) : e.fields;
+const fieldRow = (e, [k, v]) => el('div', {}, el('dt', { textContent: k }), el('dd', {}, el('button', { type: 'button', textContent: v, onclick: () => act(e, k, v) })));
+const everything = e => [e.found?.title && e.found.title !== e.title ? e.found.title : '', e.title, ...fieldsOf(e).filter(f => !['Content', 'Barcode', 'Check digits', 'Check digit', 'Certainty', 'Length'].includes(f[0]) && f[1] !== e.title).map(f => f.join(': '))].filter(Boolean).join('\n');
+const homeOf = e => e.country ? country(e.country) : '';
 function show(e) {
-  open = e; const d = $('info'); d.dataset.k = e.kind; $('kind').replaceChildren(glyph(e.kind), e.type); $('seal').hidden = !e.sig; if (e.sig) { $('seal').className = 's-' + e.sig.state; $('seal').textContent = STATE[e.sig.state]; } d.querySelector('h2').textContent = e.title;
-  $('face').hidden = !e.face; e.face ? $('face').src = e.face : $('face').removeAttribute('src');
-  d.querySelector('dl').replaceChildren(...[...fieldsOf(e), ['First read', new Date(e.first).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })], ...(e.seen > 1 ? [['Seen', e.seen + ' times']] : [])].map(([k, v]) => el('div', {}, el('dt', { textContent: k }), el('dd', { textContent: v }))));
-  d.querySelector('pre').textContent = e.raw; d.querySelector('details').open = false; d.querySelector('details').hidden = e.kind === 'plate';
-  $('iopen').hidden = !(e.url && /^https?:/i.test(e.url)); $('iedit').hidden = e.kind !== 'plate'; $('idel').textContent = 'Delete'; if (!d.open) d.showModal(); d.scrollTop = 0; d.querySelector('h2').focus({ preventScroll: true });
+  open = e; const d = $('info'), h = d.querySelector('h2'); d.dataset.k = e.kind; $('kind').replaceChildren(glyph(e.kind), e.type); $('seal').hidden = !e.sig; if (e.sig) { $('seal').className = 's-' + e.sig.state; $('seal').textContent = STATE[e.sig.state]; }
+  h.textContent = e.found?.title || e.title; h.classList.toggle('long', h.textContent.length > 22); $('sub').textContent = e.found?.title && e.found.title !== e.title ? e.title : e.kind === 'plate' ? where(e) : e.head || ''; const pic = e.face || e.found?.image; $('face').hidden = !pic; $('face').onerror = () => $('face').hidden = true; pic ? $('face').src = pic : $('face').removeAttribute('src');
+  const A = []; if (e.url && /^https?:/i.test(e.url)) A.push(tile('Open', 'open', e.url)); if (e.kind === 'code') for (const f of e.fields) for (const u of usesOf(...f)) if (u[0] !== 'Open' && A.length < 4 && !A.some(a => a.textContent === u[0])) A.push(tile(...[u[0], u[2], u[1]]));
+  A.push(tile('Share', 'share', () => act(e)), tile('Copy', 'copy', t => copy(e.kind === 'code' ? e.raw : e.kind === 'plate' ? e.title : everything(e), t)));
+  const L = linksOf(e, homeOf(e)); if (L[0] && e.kind === 'code' && !A.some(a => a.textContent === 'Open')) A.unshift(tile('Search', 'find', L[0][1]));
+  if (/^BEGIN:VCARD/i.test(e.raw)) A.push(tile('Save contact', 'save', async t => t.word(await handOver('contact.vcf', e.raw, 'text/vcard') || 'Done'))); if (/BEGIN:VEVENT/i.test(e.raw)) A.push(tile('Save event', 'save', async t => t.word(await handOver('event.ics', /BEGIN:VCALENDAR/i.test(e.raw) ? e.raw : 'BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:enable.id\r\n' + e.raw + '\r\nEND:VCALENDAR', 'text/calendar') || 'Done')));
+  if (e.kind === 'plate') A.push(tile('Correct', 'edit', () => correct())); if (ready()) A.push(kindOfDest().kind === 'form' ? tile('Fill form', 'send', fillForm(dest.link.trim(), payload(e).all)) : tile('Send now', 'send', async t => { t.word('Sending'); const m = await flush([e]); t.word(m ? 'Failed' : 'Sent'); sentLine(e); }));
+  $('acts').replaceChildren(...A); online(e);
+  $('fields').replaceChildren(...[...fieldsOf(e).filter(f => f[0] !== 'Content'), ['First read', new Date(e.first).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })], ...(e.seen > 1 ? [['Seen', e.seen + ' times']] : [])].map(f => fieldRow(e, f)));
+  $('web').hidden = !L.length; $('web').lastElementChild.replaceChildren(...L.map(([n, u]) => el('a', { href: u, target: '_blank', rel: 'noopener noreferrer' }, el('span', { textContent: n }), icon('open'))));
+  d.querySelector('pre').textContent = e.raw; d.querySelector('details').open = false; d.querySelector('details').hidden = e.kind === 'plate'; sentLine(e);
+  $('idel').textContent = 'Delete'; if (!d.open) d.showModal(); d.scrollTop = 0; h.focus({ preventScroll: true });
 }
+function online(e) { // the answers from the web and the text printed around the code, inside the open detail
+  const f = e.found, box = $('online'), st = $('lstate'), can = canLook(e); box.hidden = !can && !f; st.replaceChildren(); box.querySelector('dl').replaceChildren(...(f?.fields || []).map(x => fieldRow(e, x)));
+  if (f?.fields) st.append('From ' + f.source + '. '); else if (f?.none) st.append('Nobody has described this one yet. Try the searches below. '); else if (e.busy) st.append('Looking it up …'); else if (can) { if (e.fault) st.append(e.fault + ' '); st.append(el('button', { type: 'button', className: 'go', textContent: e.fault ? 'Try again' : 'Look it up now', onclick: () => find(e) })); }
+  const P = [...(e.labels || []), ...printed(e.print || []), ...(e.print?.length ? [['Lines', e.print.join('\n')]] : [])]; $('paper').hidden = !P.length; $('paper').querySelector('dl').replaceChildren(...P.map(x => fieldRow(e, x)));
+}
+function sentLine(e) { $('sent').textContent = sent[e.id] ? 'Sent to ' + (dest.name || 'your link') + '.' : ''; }
+/* One value, and everything you can do with it. Without a value: the whole scan. */
+function act(e, k, v) {
+  const d = $('act'), whole = v === undefined; let all = false; $('aall').hidden = !whole; $('alabel').textContent = whole ? 'Share' : k; d.dataset.k = e.kind;
+  const fill = () => { const t = whole ? (all ? everything(e) : e.url || (e.kind === 'code' && !/\n/.test(e.raw) ? e.raw : e.title)) : v, h = d.querySelector('h2'); h.textContent = whole && all ? e.type : t; h.classList.toggle('long', h.textContent.length > 22);
+    const T = [...(whole ? [] : usesOf(k, v).map(u => tile(u[0], u[2], u[1]))), tile('Copy', 'copy', x => copy(t, x))]; if (!whole && e.kind === 'code' && !PRIVATE.test(k) && !/^https?:/.test(v)) T.push(tile('Search', 'find', 'https://www.google.com/search?q=' + encodeURIComponent(v.slice(0, 300))));
+    T.push(...shareTo(t).filter(x => !T.some(y => y.textContent === x[0])).map(x => tile(x[0], x[2], x[1]))); if (navigator.share) T.push(tile('More apps', 'more', () => navigator.share({ text: t }).catch(() => {}))); d.querySelector('.tiles').replaceChildren(...T); };
+  [...$('aall').children].forEach((b, i) => { b.setAttribute('aria-pressed', !i); b.onclick = () => { all = !!i; [...$('aall').children].forEach((c, j) => c.setAttribute('aria-pressed', j === i)); fill(); }; }); fill(); d.showModal(); d.scrollTop = 0;
+}
+$('aclose').onclick = () => $('act').close();
+
+/* ═══ After a new scan: look it up, read what is printed around it, send it ═══ */
+function after(e) { if (opt.online && byItself(e)) find(e); if (dest.on && dest.kinds[e.kind] && kindOfDest().kind === 'form') { const a = $('hand'); a.href = fillForm(dest.link.trim(), payload(e).all); a.textContent = 'Send to ' + kindOfDest().name; a.hidden = false; a.onclick = () => { sent[e.id] = 'form'; put('saio-sent', sent); setTimeout(() => a.hidden = true, 300); }; } }
+async function find(e) {
+  if (e.busy) return; e.busy = true; e.fault = ''; if (open === e && $('info').open) online(e);
+  try { e.found = await lookUp(e) || { none: true }; } catch (x) { console.warn('lookup', x); e.fault = window.claude?.use ? 'This preview may not ask other websites. It works in the version on your own page.' : navigator.onLine === false ? 'You are offline.' : 'The database did not answer.'; } finally { delete e.busy; }
+  if (e.fault === '') delete e.fault; if (log.includes(e)) commit(); if (open === e && $('info').open) e.found?.title ? show(e) : online(e);
+}
+const printed = lines => { const t = lines.join('\n'), F = [], add = (k, m) => m && F.push([k, m.trim()]); add('Batch, printed', t.match(/\b(?:LOT|Lot|Ch\.?-?B\.?|Batch|Charge)[ .:#]*([A-Z0-9][A-Z0-9\/-]{2,})/)?.[1]); add('Expires, printed', t.match(/\b(?:EXP|Exp|MHD|Verw(?:endbar)?\.? ?bis|Best before|Use by|Expiry)[ .:]*(\d[\d .\/-]{3,9}\d)/i)?.[1]); add('Price, printed', t.match(/\b(?:CHF|EUR|USD|GBP|Fr\.)\s?\d+[.,]\d\d\b|[€£$]\s?\d+[.,]\d\d\b|\b\d+[.,]\d\d\s?€/)?.[0]); add('Website, printed', t.match(/\b(?:www\.)[\w-]+(?:\.[\w-]+)+\S*/i)?.[0]); add('Email, printed', t.match(/[\w.+-]+@[\w-]+(?:\.[\w-]+)+/)?.[0]); add('Phone, printed', t.match(/\+\d[\d ()\/-]{8,16}\d/)?.[0]); return F; };
+// Cards print a small label with the value under it (or behind it)
+const LABELS = [['Place of birth', /place.{0,3}of.{0,3}birth|geburtsort|lieu.{0,3}de.{0,3}naissance|luogo.{0,3}di.{0,3}nascita/i], ['Place of origin', /heimatort|lieu.{0,3}d.{0,3}origine|place.{0,3}of.{0,3}origin|attinenza/i], ['Date of issue', /date.{0,3}of.{0,3}issue|ausstellungsdatum|ausgestellt|d[ae]te.{0,3}de.{0,3}d.livrance|rilasciat/i], ['Authority', /authority|beh.rde|autorit/i], ['Height', /\bheight|gr.(ss|ß)e|\btaille|statura/i], ['Personal no.', /personal.{0,3}no|pers.nliche/i], ['Residence', /residence|wohnort|domicile/i], ['Eyes', /colou?r.{0,3}of.{0,3}eyes|augenfarbe/i]], ANYLABEL = /date|datum|name|nom\b|passport ?n|passeport n|type|code|sex|geschlecht|national|birth|issue|expir|authority|autorit|beh.rde|height|gr.(ss|ß)e|signature|unterschrift|ort\b|lieu|place/i;
+function labelled(rows) { const F = []; rows.forEach((row, i) => row.forEach(q => { for (const [k, re] of LABELS) { if (!re.test(q.t) || F.some(f => f[0] === k)) continue; const next = (rows[i + 1] || []).filter(z => Math.abs(z.x - q.x) < .07 && !ANYLABEL.test(z.t)).sort((p, z) => Math.abs(p.x - q.x) - Math.abs(z.x - q.x))[0]; if (next) F.push([k + ', printed', next.t]); } })); return F; }
+let reading = false;
+async function readAround(e, src, box, W, H) { // src: camera picture or photo. box: where the scan is in it
+  if (!opt.print || !eyesUp || reading || !box || e.print || e.kind === 'plate') return; reading = true;
+  try { const m = Math.max(box.w, box.h), doc = e.kind === 'doc', x = Math.max(0, box.x - (doc ? .08 : 2.2) * m), y = Math.max(0, box.y - (doc ? .75 : 2.2) * m), r = { x, y, w: Math.min(W, box.x + box.w + (doc ? .08 : 2.2) * m) - x, h: Math.min(H, box.y + box.h + (doc ? .1 : 2.2) * m) - y }, { img } = crop(src, r, 1500, 'page');
+    const L = await eyes.ask({ type: 'page', img }, [img.data.buffer]), own = (e.raw + (e.title || '')).replace(/\W/g, ''), big = L.flat().filter(q => /\p{L}{3}/u.test(q.t)).sort((p, q) => q.h - p.h); if (e.kind === 'code' && big[0] && big[0].h > 1.25 * (big[big.length >> 1]?.h || 0)) e.head = big[0].t; if (doc) e.labels = labelled(L); e.print = L.map(q => q.map(z => z.t).join('   ')).filter(l => { const c = l.replace(/\W/g, ''); return c.length > 1 && !(c.length > 5 && own.includes(c)); }).slice(0, 40); if (e.print.length) { if (log.includes(e)) commit(); if (open === e && $('info').open) online(e); }
+  } catch (x) { console.error(x); } finally { reading = false; }
+}
+
+/* ═══ Sending every scan to a sheet, a form or another address ═══ */
+let dest = { link: '', on: false, since: 0, name: '', url: '', ...load('saio-dest', {}) }, sent = load('saio-sent', {}), busy = false, timer = 0, wait = 0, trouble2 = ''; dest.kinds = { code: true, plate: true, doc: false, seal: false, ...dest.kinds };
+const kindOfDest = () => destination(dest.link), ready = () => !!kindOfDest().kind, saveDest = () => { put('saio-dest', dest); destLine(); };
+const payload = e => ({ id: e.id, kind: NAMES[e.kind], ...rowsOf(e, [...fieldsOf(e), ...(e.head ? [['Headline, printed', e.head]] : []), ...(e.labels || []), ...printed(e.print || [])], homeOf(e)) });
+const mark = e => kindOfDest().kind === 'sheet' ? [e.title, e.found?.title || '', e.print?.length || 0, fieldsOf(e).length, e.fixed ? 1 : 0].join('|') : e.fixed ? 'fixed' : 'sent';
+const due = () => dest.on && ready() && kindOfDest().kind !== 'form' ? log.filter(e => dest.kinds[e.kind] && e.first >= dest.since && sent[e.id] !== mark(e)) : [];
+function later(ms = 2500) { if (!due().length) return destLine(); clearTimeout(timer); timer = setTimeout(() => flush(), Math.max(ms, wait)); destLine(); }
+async function flush(list) { // -> '' or what went wrong
+  const D = kindOfDest(), items = (list || due().filter(e => !e.busy)).slice(0, 25); if (!D.kind || D.kind === 'form' || !items.length) return ''; if (busy) { if (!list) later(); return list ? 'busy' : ''; } busy = true; destLine(); const marks = items.map(mark);
+  try { const r = await deliver(D, dest.link, items.map(payload)); items.forEach((e, i) => sent[e.id] = marks[i]); const k = Object.keys(sent); if (k.length > 4000) for (const x of k.slice(0, 1000)) delete sent[x]; put('saio-sent', sent); dest.name = r.name ? 'Google Sheets, ' + r.name : D.name; if (r.url) dest.url = r.url; dest.sure = r.sure; wait = 0; trouble2 = ''; put('saio-dest', dest); }
+  catch (x) { console.warn('send', x); trouble2 = window.claude?.use ? 'This preview may not send data to other addresses. It works in the version on your own page.' : /^(Failed to fetch|Load failed|NetworkError|Type error)/i.test(x.message) ? 'No connection to the link. Scans wait here and are sent later.' : x.message; wait = Math.min(3e5, Math.max(15e3, wait * 2)); }
+  finally { busy = false; destLine(); if (due().length) later(400); } return trouble2;
+}
+addEventListener('online', () => { wait = 0; later(500); });
+function destLine() {
+  const D = kindOfDest(), n = due().length, on = D.kind && dest.on; $('odname').textContent = on ? (D.kind === 'form' ? D.name : trouble2 ? 'Needs attention' : dest.name || D.name) : 'Nothing yet'; $('bsend').textContent = on ? (n && trouble2 ? n + ' waiting' : 'Sending on') : 'Send to'; $('bsend').classList.toggle('on', !!on);
+  $('dstate').textContent = !dest.link.trim() ? '' : !D.kind ? D.note : busy ? 'Sending …' : trouble2 || (D.kind === 'form' ? D.name + ' recognised. After each scan a button opens the filled-in form.' : dest.name ? 'Connected to ' + dest.name + '. ' + (n ? n + ' waiting.' : 'Everything is sent.') + (dest.sure === false ? ' The address does not confirm receipt, so check it once.' : '') : D.name + ' recognised. Press Test the link.'); $('dstate').className = trouble2 || (dest.link.trim() && !D.kind) ? 's-bad' : dest.name && D.kind ? 's-ok' : '';
+  $('dopts').hidden = !D.kind; $('dtest').hidden = $('dold').hidden = D.kind === 'form'; $('dopen').hidden = !dest.url; if (dest.url) $('dopen').href = dest.url; $('don').checked = dest.on; for (const i of $('dopts').querySelectorAll('[data-kind]')) i.checked = dest.kinds[i.dataset.kind];
+}
+const openDest = () => { $('opt').close(); $('dlink').value = dest.link; destLine(); $('dest').showModal(); $('dest').scrollTop = 0; };
+$('odest').onclick = $('bsend').onclick = openDest;
+$('dlink').oninput = () => { const l = $('dlink').value.trim(); if (l === dest.link) return; const had = ready(); dest = { link: l, on: false, since: Date.now(), name: '', url: '', kinds: dest.kinds }; sent = {}; trouble2 = ''; wait = 0; put('saio-sent', sent); if (ready() && !had || ready()) dest.on = true; $('hand').hidden = true; saveDest(); };
+$('dopts').addEventListener('change', e => { if (e.target.id === 'don') { dest.on = e.target.checked; if (dest.on) dest.since = Date.now(); } else dest.kinds[e.target.dataset.kind] = e.target.checked; saveDest(); later(); });
+$('dtest').onclick = async () => { const D = kindOfDest(); $('dstate').className = ''; $('dstate').textContent = 'Testing …'; try { const r = await deliver(D, dest.link, D.kind === 'sheet' ? [] : [{ id: 'test', kind: 'Codes', own: { Type: 'Test', Result: 'Hello from enable.id' } }]); dest.name = r.name ? 'Google Sheets, ' + r.name : D.name; dest.url = r.url || ''; dest.sure = r.sure; trouble2 = ''; } catch (x) { trouble2 = window.claude?.use ? 'This preview may not send data to other addresses. It works in the version on your own page.' : /fetch|load failed|network/i.test(x.message) ? 'The link does not answer. For Google Sheets check that “Who has access” is set to Anyone.' : x.message; } saveDest(); };
+$('dold').onclick = () => { dest.since = 0; dest.on = true; saveDest(); later(0); };
+$('gcopy').onclick = async () => { const b = $('gcopy'); b.word = t => { b.textContent = t; setTimeout(() => b.textContent = 'Copy the script', 1600); }; try { copy(await script, b); } catch { b.word('Not loaded'); } };
+const script = fetch('google-sheets.gs.txt').then(r => r.text()); script.catch(() => {});
+
+/* ═══ Files ═══ */
+function openExport() { $('opt').close(); const none = !log.length, name = tab === 'all' ? 'All' : KIND[tab][0]; $('which').textContent = 'the list you are looking at (' + name + ')'; const day = new Date().toISOString().slice(0, 10), T = () => sheets(log, payload);
+  $('exp').querySelector('.tiles').replaceChildren(tile('Excel', 'table', async t => none ? t.word('No scans') : t.word(await handOver(`scans-${day}.xlsx`, xlsx(T()), 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet') || 'Done')), tile('CSV', 'text', async t => none ? t.word('No scans') : t.word(await handOver(`scans-${name.toLowerCase()}-${day}.csv`, csvOf(T().find(x => x[0] === name)[1]), 'text/csv') || 'Done')), tile('Copy table', 'copy', t => none ? t.word('No scans') : copy(T().find(x => x[0] === name)[1].map(r => r.map(c => String(c).replace(/[\t\n]+/g, ' ')).join('\t')).join('\n'), t))); $('exp').showModal(); }
+$('oexp').onclick = $('bexp').onclick = openExport;
+for (const b of document.querySelectorAll('dialog [value=x]')) b.onclick = () => b.closest('dialog').close();
 $('iclose').onclick = () => $('info').close();
 for (const d of document.querySelectorAll('dialog')) d.addEventListener('click', e => { if (e.target === d && e.clientY < d.getBoundingClientRect().top) d.close(); });
-$('iopen').onclick = () => { const a = el('a', { href: open.url, target: '_blank', rel: 'noopener' }); document.body.append(a); a.click(); a.remove(); };
-$('icopy').onclick = () => navigator.clipboard.writeText(open.kind === 'code' ? open.raw : open.kind === 'plate' ? open.title : fieldsOf(open).map(f => f.join(': ')).join('\n')).then(() => 'Copied', () => 'Copy blocked').then(t => { $('icopy').textContent = t; setTimeout(() => $('icopy').textContent = 'Copy', 1500); });
 $('idel').onclick = () => { log = log.filter(e => e !== open); $('info').close(); commit(); };
 $('ecountry').append(new Option('Not known', ''), ...WORLD.map(c => [country(c), c]).sort((a, b) => a[0].localeCompare(b[0])).map(c => new Option(...c)));
-$('iedit').onclick = () => { $('info').close(); $('etext').value = open.title.replace(/[\u202a-\u202e]/g, ''); $('ecountry').value = open.country || ''; $('edit').returnValue = ''; $('edit').showModal(); };
-$('edit').onclose = () => { const v = $('etext').value.toUpperCase().replace(/[^\p{L}\p{M}\p{N} -]/gu, '').trim(), c = $('ecountry').value; if ($('edit').returnValue !== 'yes' || !v) return; const raw = v.replace(/[ -]/g, ''); Object.assign(open, { was: open.was || open.raw, title: v, raw, part: c === open.country ? open.part : c === 'CH' ? CANTON[raw.slice(0, 2)] || '' : '', country: c, sure: !!c, maybe: [], fixed: true }); commit(); };
-$('sound').checked = opt.sound; $('buzz').checked = opt.buzz; $('keepdocs').checked = opt.keepdocs; $('keep').value = opt.keep;
-$('opt').addEventListener('change', () => { opt = { sound: $('sound').checked, buzz: $('buzz').checked, keepdocs: $('keepdocs').checked, keep: $('keep').value }; put('saio-options', opt); prune(); commit(); });
+const correct = () => { $('info').close(); $('etext').value = open.title.replace(/[\u202a-\u202e]/g, ''); $('ecountry').value = open.country || ''; $('edit').returnValue = ''; $('edit').showModal(); };
+$('edit').onclose = () => { const v = $('etext').value.toUpperCase().replace(/[^\p{L}\p{M}\p{N} -]/gu, '').trim(), c = $('ecountry').value; if ($('edit').returnValue !== 'yes' || !v) return; const raw = v.replace(/[ -]/g, ''); Object.assign(open, { was: open.was || open.raw, title: v, raw, part: c === open.country ? open.part : c === 'CH' ? CANTON[raw.slice(0, 2)] || '' : '', country: c, sure: !!c, maybe: [], fixed: true }); commit(); show(open); };
+$('sound').checked = opt.sound; $('buzz').checked = opt.buzz; $('keepdocs').checked = opt.keepdocs; $('keep').value = opt.keep; $('online2').checked = opt.online; $('print').checked = opt.print; $('design').value = wearing;
+$('opt').addEventListener('change', () => { opt = { sound: $('sound').checked, buzz: $('buzz').checked, keepdocs: $('keepdocs').checked, keep: $('keep').value, online: $('online2').checked, print: $('print').checked, design: +$('design').value }; if (opt.design !== wearing) wear(opt.design); put('saio-options', opt); prune(); commit(); });
 const certLine = async t => { const v = await trusted(), n = load('saio-certs', []).length; $('certs').textContent = (t ? t + ' ' : '') + `${v.count()} country roots, ${n} added by you.`; };
 $('addcert').onclick = () => $('fcert').click();
 $('fcert').onchange = async e => { const v = await trusted(), have = new Set(load('saio-certs', [])), n0 = have.size; let some = 0; for (const f of e.target.files) try { const c = await v.readCerts(new Uint8Array(await f.arrayBuffer())); some += c.length; v.addCerts(c); for (const x of c) have.add(btoa(String.fromCharCode(...x.raw))); } catch (x) { console.error(x); } e.target.value = ''; put('saio-certs', [...have].slice(-400)); certLine(some ? `${have.size - n0} new certificate${have.size - n0 === 1 ? '' : 's'}.` : 'No certificate found in that file.'); recheck(); };
 $('more').onclick = () => { certLine(); sureClear = 0; $('clear').textContent = 'Clear all'; $('opt').showModal(); };
 $('clear').onclick = () => { if (!sureClear) { sureClear = 1; $('clear').textContent = 'Tap again to clear'; return; } log = []; commit(); $('opt').close(); };
-$('csv').onclick = async () => {
-  $('opt').close(); if (!log.length) return say('Nothing to export yet');
-  const q = s => { s = String(s ?? ''); if (/^[=+@\-\t]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; };
-  const text = '\ufeffType,Result,Details,Raw data,First read,Last read,Times\r\n' + log.map(e => [e.type, e.title, fieldsOf(e).map(f => f.join(': ')).join('; '), e.raw, new Date(e.first).toISOString(), new Date(e.last).toISOString(), e.seen].map(q).join()).join('\r\n'), name = 'scans.csv';
-  if (window.claude?.use) { const d = await claude.use('downloads'); if (d) try { await d.save({ filename: name, data: text }); return; } catch { return say('Export cancelled'); } }
-  const f = new File([text], name, { type: 'text/csv' });
-  if (navigator.canShare?.({ files: [f] })) try { return await navigator.share({ files: [f] }); } catch (e) { if (e.name === 'AbortError') return; }
-  const a = el('a', { href: URL.createObjectURL(f), download: name }); a.click();
-};
 $('q').oninput = draw;
 { const s = $('sheet'), g = $('grip'); let y0 = null, h0, moved; const set = up => { s.style.top = ''; s.classList.toggle('up', up); g.setAttribute('aria-expanded', up); if (!up && $('q').value) { $('q').value = ''; draw(); } };
   g.onpointerdown = e => { y0 = e.clientY; h0 = s.offsetTop; moved = 0; g.setPointerCapture(e.pointerId); };
@@ -273,10 +296,23 @@ function paint() {
   const z = stage.getBoundingClientRect(), side = Math.min(z.width * .7, z.height * .5), idle = { x: z.left + (z.width - side) / 2, y: z.top + z.height * .54 - side / 2, w: side, h: side, a: .55, c: '#ffffff' };
   const goal = all[0] ? { ...all[0], c: KIND[all[0].k][1] } : idle, e = .24; ret ||= { ...idle };
   for (const p of ['x', 'y', 'w', 'h', 'a']) ret[p] += (goal[p] - ret[p]) * e; ret.c = goal.c;
+  if (wearing === 2) return ring(g, all, now);
   const bracket = (b, c, a) => { const l = Math.min(b.w, b.h) * .28, q = Math.min(16, l); g.globalAlpha = a; g.lineCap = g.lineJoin = 'round'; for (const [col, w] of [['#00000066', 7], [c, 4]]) { g.strokeStyle = col; g.lineWidth = w; g.beginPath(); for (const [x, y, i, j] of [[b.x, b.y, 1, 1], [b.x + b.w, b.y, -1, 1], [b.x, b.y + b.h, 1, -1], [b.x + b.w, b.y + b.h, -1, -1]]) { g.moveTo(x + i * l, y); g.lineTo(x + i * q, y); g.quadraticCurveTo(x, y, x, y + j * q); g.lineTo(x, y + j * l); } g.stroke(); } g.globalAlpha = 1; };
   bracket(ret, ret.c, ret.a); const age = (performance.now() - pulse) / 520; if (pulse && age < 1) { const o = 34 * (1 - (1 - age) ** 3); bracket({ x: ret.x - o, y: ret.y - o, w: ret.w + 2 * o, h: ret.h + 2 * o }, ret.c, (1 - age) * .9); } all.slice(1).forEach(b => bracket(b, KIND[b.k][1], b.a));
   g.font = '600 20px Geist,"Helvetica Neue",Arial,sans-serif'; g.textAlign = 'center'; g.shadowColor = '#000'; g.shadowBlur = 10;
   all.forEach((b, i) => { if (!b.label) return; const q = i ? b : ret, t = b.label.length > 30 ? b.label.slice(0, 29) + '…' : b.label, tw = g.measureText(t).width / 2 + 10, x = Math.max(tw, Math.min(W - tw, q.x + q.w / 2)), y = q.y - 14 < 74 ? q.y + q.h + 28 : q.y - 14; g.globalAlpha = b.a; g.fillStyle = '#fff'; g.fillText(t, x, y); g.fillText(t, x, y); }); g.globalAlpha = 1; g.shadowBlur = 0;
+}
+// Design 2: a hairline circle with four points in orbit. On a find it closes around it as a glowing line.
+const MESH = ['#3f63ff', '#10a5cf', '#ff6a4d', '#f0202c'];
+function ring(g, all, now) {
+  const hit = !!all[0], lock = ret.lock = (ret.lock || 0) + ((hit ? 1 : 0) - (ret.lock || 0)) * .18, t = now / 1000, cx = ret.x + ret.w / 2, cy = ret.y + ret.h / 2, half = Math.min(ret.w, ret.h) / 2, rad = half * (1 - lock) + Math.min(16, half) * lock, calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const line = (b, q, w, style, a, glow) => { g.globalAlpha = a; g.lineWidth = w; g.strokeStyle = style; g.shadowColor = glow || '#0000'; g.shadowBlur = glow ? 18 : 0; g.beginPath(); g.roundRect(b.x, b.y, b.w, b.h, Math.max(0, q)); g.stroke(); g.shadowBlur = 0; g.globalAlpha = 1; };
+  const paint2 = (b, turn) => { if (!g.createConicGradient) return ret.c; const c = g.createConicGradient(turn, b.x + b.w / 2, b.y + b.h / 2); [...MESH, MESH[0]].forEach((m, i) => c.addColorStop(i / 4, m)); return c; };
+  line(ret, rad, 3, '#00000040', ret.a); line(ret, rad, 1.25, '#fff', ret.a * (1 - lock)); if (lock > .02) { line(ret, rad, 3.5, paint2(ret, calm ? 0 : t), lock * ret.a, ret.c); line(ret, rad, 1, '#ffffffcc', lock * ret.a); }
+  if (lock < .98) { const R = half + 16 * (1 - lock); line({ x: cx - R, y: cy - R, w: 2 * R, h: 2 * R }, R, 1, '#ffffff', .22 * (1 - lock)); Object.values(KIND).forEach(([, c], i) => { const w = (calm ? 0 : t * .5) + i * Math.PI / 2 + .4, q = i % 2 ? R : half; g.globalAlpha = 1 - lock; g.fillStyle = c; g.beginPath(); g.arc(cx + Math.cos(w) * q, cy + Math.sin(w) * q, 4.5, 0, 7); g.fill(); g.globalAlpha = 1; }); }
+  const age = (performance.now() - pulse) / 700; if (pulse && age < 1) { const o = 44 * (1 - (1 - age) ** 3), b = { x: ret.x - o, y: ret.y - o, w: ret.w + 2 * o, h: ret.h + 2 * o }; line(b, rad + o, 2, paint2(b, t), (1 - age) * .9); }
+  all.slice(1).forEach(b => line(b, 14, 2.5, KIND[b.k][1], b.a)); g.font = '500 17px "Helvetica Neue",Helvetica,"Inter Tight",Arial,sans-serif'; g.textAlign = 'left'; g.textBaseline = 'middle';
+  all.forEach((b, i) => { if (!b.label) return; const q = i ? b : ret, s = b.label.length > 30 ? b.label.slice(0, 29) + '…' : b.label, w = g.measureText(s).width + 44, x = Math.max(8, Math.min(innerWidth - w - 8, q.x + q.w / 2 - w / 2)), y = q.y - 50 < 70 ? q.y + q.h + 12 : q.y - 48; g.globalAlpha = b.a; g.fillStyle = '#0b0f1aee'; g.beginPath(); g.roundRect(x, y, w, 36, 18); g.fill(); g.fillStyle = KIND[b.k][1]; g.beginPath(); g.arc(x + 18, y + 18, 4.5, 0, 7); g.fill(); g.fillStyle = '#fff'; g.fillText(s, x + 30, y + 19); g.globalAlpha = 1; }); g.textBaseline = 'alphabetic';
 }
 requestAnimationFrame(paint);
 
@@ -308,7 +344,7 @@ function documentIn(res, photo) { // -> a finished document, or null
 }
 // The digits printed under a barcode are not a number plate
 const onCode = (b, list) => list.some(q => { const m = Math.max(q.h * .6, b.h); return q.x < b.x + b.w && b.x < q.x + q.w && q.y - m < b.y + b.h && b.y < q.y + q.h + m; });
-const trust = new Map(), CHECKED = /^(QRCode|MicroQRCode|rMQRCode|DataMatrix|Aztec|PDF417|MaxiCode|EAN-13|EAN-8|UPC-A|Code128)$/;
+const trust = new Map(), CHECKED = /^(QRCode|MicroQRCode|rMQRCode|DataMatrix|Aztec|PDF417|MaxiCode|EAN-?13|EAN-?8|UPC-?A|Code128)$/;
 /* Seals: is the signature right, and who stands behind the signer? */
 const STATE = { ok: 'Genuine', half: 'Signature correct, signer not confirmed', bad: 'WRONG signature', none: 'Signature not checked' };
 let book = null;
@@ -335,7 +371,7 @@ async function start() {
     if (mine !== run) return s.getTracks().forEach(t => t.stop());
     stream = s; video.srcObject = s; video.hidden = false; try { await video.play(); } catch {} if (mine !== run) return;
   } catch (e) { stop(); $('msg').textContent = e.name === 'NotFoundError' ? 'No camera found. Use the picture button at the top to scan a photo.' : 'The camera is not available here. Open this page in Safari or Chrome and allow the camera, or use the picture button at the top.'; return; }
-  live = true; seen = {}; $('still').hidden = $('back').hidden = true; $('hello').classList.add('go'); setTimeout(() => { if (mine === run) $('hello').hidden = true; $('hello').classList.remove('go'); }, 430); $('tools').hidden = false; if (eyesUp) say('Looking');
+  live = true; document.body.className = 'live'; seen = {}; $('still').hidden = $('back').hidden = true; $('hello').classList.add('go'); setTimeout(() => { if (mine === run) $('hello').hidden = true; $('hello').classList.remove('go'); }, 430); $('tools').hidden = false; if (eyesUp) say('Looking');
   const tr = stream.getVideoTracks()[0], cap = tr.getCapabilities?.() || {}; tr.onended = () => stop(); $('torch').hidden = !cap.torch; $('torch').setAttribute('aria-pressed', 'false');
   $('torch').onclick = async () => { const on = $('torch').getAttribute('aria-pressed') !== 'true'; try { await tr.applyConstraints({ advanced: [{ torch: on }] }); $('torch').setAttribute('aria-pressed', on); } catch {} };
   const soft = !(cap.zoom && cap.zoom.max >= 2), base = Math.max(1, cap.zoom?.min || 1); let z = 1; digital = 1; video.style.transform = ''; $('zoom').firstChild.textContent = '1×';
@@ -343,7 +379,7 @@ async function start() {
   try { await navigator.wakeLock?.request('screen'); } catch {}
   lookCodes(mine); lookIds(mine); look(mine);
 }
-function stop() { run++; live = false; stream?.getTracks().forEach(t => { t.onended = null; t.stop(); }); stream = null; video.srcObject = null; video.hidden = $('tools').hidden = true; if ($('still').hidden) { seen = {}; $('hello').hidden = $('back').hidden = false; } if (!trouble) say(eyesUp ? '' : $('say').textContent); }
+function stop() { run++; live = false; document.body.className = $('still').hidden ? '' : 'photo'; stream?.getTracks().forEach(t => { t.onended = null; t.stop(); }); stream = null; video.srcObject = null; video.hidden = $('tools').hidden = true; if ($('still').hidden) { seen = {}; $('hello').hidden = $('back').hidden = false; } if (!trouble) say(eyesUp ? '' : $('say').textContent); }
 document.addEventListener('visibilitychange', () => { if (document.hidden) { if (live) { stop(); stop.auto = true; } } else if (stop.auto) { stop.auto = false; start(); } });
 addEventListener('pagehide', () => live && stop());
 function region() { // the part of the camera picture that is visible above the list, in camera pixels
@@ -359,14 +395,14 @@ async function lookCodes(mine) {
   while (mine === run) { await nap(seen.plate || seen.doc ? 260 : 40); if (!codesUp || !video.videoWidth) { await nap(100); continue; }
     const deep = turn++ % 2 === 1, r = deep ? widest() : region(), { img, s } = crop(video, r, deep ? 1920 : 1280, 'codes');
     try { const hits = await readCodes(img, r, s, deep ? 'dense' : ''); if (!hits.length && Date.now() - codeAt < 500) continue; if (mine !== run) return; codeBoxes = hits.map(h => h.box).filter(Boolean); if (hits.length) codeAt = Date.now();
-      const by = { code: [], seal: [], doc: [] }; for (const h of hits) { const x = await gotCode(h.hit); if (h.box) by[x?.kind || 'code'].push({ ...h.box, label: x?.title }); } for (const k in by) if (by[k].length) { spot(k, by[k]); const t = by[k][0].label; if (t) say(t); }
+      const by = { code: [], seal: [], doc: [] }; for (const h of hits) { const x = await gotCode(h.hit); if (x && h.box) { const it = log.find(e => keyOf(e) === keyOf(x)); if (it && !it.print) readAround(it, video, h.box, video.videoWidth, video.videoHeight); } if (h.box) by[x?.kind || 'code'].push({ ...h.box, label: x?.title }); } for (const k in by) if (by[k].length) { spot(k, by[k]); const t = by[k][0].label; if (t) say(t); }
     } catch (e) { console.error(e); await nap(500); } }
 }
 async function lookIds(mine) { // passports, ID cards, licences: own worker, own rhythm
   while (mine === run) { await nap(15); if (!idsUp || !video.videoWidth) { await nap(100); continue; }
     try { const r = widest(), { img, s } = crop(video, r, 1400, 'ids'), IW = img.width, res = await ids.ask({ img }, [img.data.buffer]); if (mine !== run) return; if (!res?.sets.length) { await nap(seen.plate || Date.now() - codeAt < 800 ? 420 : 90); continue; }
       mrzAt = Date.now(); const box = abs(res.box, r, s), d = documentIn(res); if (!d) { spot('doc', [box], seen.doc?.label || ''); if (!seen.doc?.label) say(res.box[0] < IW * .012 || res.box[2] > IW * .988 ? 'Move back a little' : 'Reading document'); continue; }
-      const it = add(d); spot('doc', [box], it.title); say(it.type + ' read'); await nap(120);
+      const it = add(d); if (!it.print) readAround(it, video, box, video.videoWidth, video.videoHeight); spot('doc', [box], it.title); say(it.type + ' read'); await nap(120);
     } catch (e) { console.error(e); await nap(300); } }
 }
 async function look(mine) {
@@ -382,7 +418,7 @@ async function look(mine) {
       t ||= begin(); if (t.n && apart(one.text, t.last) > 2 && !(stays && !t.agree)) t = begin();
       if (t.n >= 12) { for (let i = 0; i < 370; i++) t.sum[i] *= .75; for (let i = 0; i < 66; i++) t.reg[i] *= .75; t.n *= .75; }
       b.probs.forEach((v, i) => t.sum[i] += v); b.region.forEach((v, i) => t.reg[i] += v); t.n++;
-      const all = decode(t.sum, t.n); t.same = all.text === t.last ? t.same + 1 : 0; t.last = all.text; const sure = t.n >= 3 && t.same >= 2 && all.conf > .6;
+      const all = decode(t.sum, t.n); t.same = all.text === t.last ? t.same + 1 : 0; t.last = all.text; const sure = all.text.length > 1 && t.n >= 3 && t.same >= 2 && all.conf > .6;
       if (!t.agree && scriptsUp && wide >= 80 && t.n >= 2 && t.looks < 24 && !t.ownItem) { // could be another writing system
         t.looks++; const res = await eyes.ask({ type: 'text', img, box: b.box, number: all.text, trust: trustOf(t.reg) / t.n }); if (mine !== run) return; t.agree = res.agree; if (res.lines.length) t.lines = res.lines;
         for (const [c, v] of Object.entries(wordVotes(res.lines, all.text))) t.words[c] = (t.words[c] || 0) + v;
@@ -406,7 +442,7 @@ async function photo(file) {
   stop(); const u = URL.createObjectURL(file), im = new Image(); im.src = u; try { await im.decode(); } catch { URL.revokeObjectURL(u); return say('This file could not be opened as a photo'); }
   const k = Math.min(1, 2600 / Math.max(im.naturalWidth, im.naturalHeight)), c = $('still'), W = c.width = Math.round(im.naturalWidth * k), H = c.height = Math.round(im.naturalHeight * k), g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(im, 0, 0, W, H); URL.revokeObjectURL(u);
   const fit = () => { const z = stage.getBoundingClientRect(), top = 64, h = z.height - top - 44, q = Math.min(z.width / W, h / H); map = { k: q, x: z.left + (z.width - W * q) / 2, y: top + (h - H * q) / 2 }; Object.assign(c.style, { left: map.x + 'px', top: map.y + 'px', width: W * q + 'px', height: H * q + 'px' }); };
-  seen = {}; fit(); photo.fit = fit; c.hidden = false; $('hello').hidden = true; $('back').hidden = false; $('tools').hidden = true; say('Reading photo');
+  seen = {}; fit(); photo.fit = fit; c.hidden = false; document.body.className = 'photo'; $('hello').hidden = true; $('back').hidden = false; $('tools').hidden = true; say('Reading photo');
   const full = { x: 0, y: 0, w: W, h: H }, found = []; let unread = false; const by = { code: [], seal: [], doc: [], plate: [] }; let err = null;
   while (!codesUp && !trouble) await nap(100);
   try { const hits = await readCodes(g.getImageData(0, 0, W, H), full, 1, 'all'); let again = null;
@@ -422,16 +458,17 @@ async function photo(file) {
     if (!by.doc.length) { const { img, s } = crop(c, full, 2200); for (const b of (await eyes.ask({ type: 'plates', img, photo: true })).reverse()) { const box = abs(b.box, full, s), d = decode(b.probs, 1); if (onCode(box, by.code)) continue; const res = await eyes.ask({ type: 'text', img, box: b.box, number: d.text, trust: trustOf(b.region) }), L = res.lines; L.kana = res.kana; const own = res.foreign ? otherScript(L) : {}, words = wordVotes(L, d.text); if (own.word?.code) words[own.word.code] = own.word.s; if (!(own.best?.p > .72) && (d.text.length < 2 || d.conf < (own.native ? .9 : .3))) { if (own.native) unread = true; continue; } const x = add(own.best?.p > .72 ? scriptItem(own.best) : plateItem(b.probs, 1, b.region, words, L)); found.push(x); by.plate.push({ ...box, label: x.title }); } }
   } catch (e) { err = e; console.error(e); }
   for (const q in by) if (by[q].length) spot(q, by[q]);
+  for (const x of found.slice(0, 4)) { const it = x && log.find(e => keyOf(e) === keyOf(x)), q = by[x?.kind]?.find(b => b.label === x.title); if (it && q) { say('Reading the printed text'); await readAround(it, c, q, W, H); } }
   say(found.length > 1 ? found.length + ' things read' : found.length ? found[0].kind === 'plate' ? where(found[0]) : found[0].type : trouble || (err ? 'This photo could not be read' : unread ? 'Plate found, but its writing is not clear enough. Get closer.' : 'Nothing readable found. Get closer and try again.'));
   $('tools').hidden = false; $('torch').hidden = true; $('zoom').hidden = true; $('pause').onclick = () => { c.hidden = true; seen = {}; $('zoom').hidden = false; $('pause').onclick = () => stop(); start(); };
 }
 addEventListener('resize', () => !$('still').hidden && photo.fit?.());
 
-prune(); draw(); setInterval(() => document.hidden || draw(), 6e4);
+prune(); draw(); destLine(); later(4000); setInterval(() => document.hidden || draw(), 6e4);
 if (!window.claude) {
   navigator.serviceWorker?.register('sw.js').catch(() => {});
   navigator.permissions?.query({ name: 'camera' }).then(p => p.state === 'granted' && !live && start(), () => {});
 }
-self.enableid = { photo, log: () => log, recheck, up: () => eyesUp && idsUp && codesUp && scriptsUp, idle: () => !waiting };
+self.enableid = { add, show, act, find, code, photo, sheets: () => sheets(log, payload), xlsx: () => xlsx(sheets(log, payload)), csv: () => csvOf(sheets(log, payload)[0][1]), dest: () => dest, log: () => log, recheck, up: () => eyesUp && idsUp && codesUp && scriptsUp, idle: () => !waiting };
 }</script>
 </body></html>

@@ -167,10 +167,10 @@ function settle(outs) {
 
 // All lettering on a plate: state name, slogan, and the number itself. When the number model and the text model
 // do not agree on a Latin number, the plate is read again in the other writing systems.
-async function lettering(img, b, number, trust) {
-  const w = b[2] - b[0], h = b[3] - b[1], W = 480;
-  const x0 = b[0] - w * .06, y0 = b[1] - h * .08, cw = w * 1.12, ch = h * 1.16;
-  const H = Math.max(64, Math.min(480, Math.round(W * ch / cw / 32) * 32)), n = W * H;
+async function lettering(img, b, number, trust, page) {
+  const w = b[2] - b[0], h = b[3] - b[1], W = page ? 960 : 480;
+  const [x0, y0, cw, ch] = page ? [b[0], b[1], w, h] : [b[0] - w * .06, b[1] - h * .08, w * 1.12, h * 1.16];
+  const H = Math.max(64, Math.min(page ? 1280 : 480, Math.round(W * ch / cw / 32) * 32)), n = W * H;
   const t = new Float32Array(n * 3);
   sample(img, x0, y0, x0 + cw, y0 + ch, W, H, (i, r, g, bl) => {
     t[i] = (bl / 255 - .485) / .229; t[i + n] = (g / 255 - .456) / .224; t[i + 2 * n] = (r / 255 - .406) / .225;
@@ -201,8 +201,8 @@ async function lettering(img, b, number, trust) {
     }
   }
   const lines = [];
-  const list = boxes.sort((p, q) => (q[3] - q[1]) * (q[2] - q[0]) - (p[3] - p[1]) * (p[2] - p[0])).slice(0, 10), preps = [];
-  if (own && cw / ch > 2.3) { const t = boxes.map(q => q.turn).filter(Boolean).sort((p, q) => p - q), q = [W * .05, H * .1, W * .95, H * .9]; q.turn = t[t.length >> 1] || 0; list.push(q); }
+  const list = boxes.sort((p, q) => (q[3] - q[1]) * (q[2] - q[0]) - (p[3] - p[1]) * (p[2] - p[0])).slice(0, page ? 60 : 10), preps = [];
+  if (!page && own && cw / ch > 2.3) { const t = boxes.map(q => q.turn).filter(Boolean).sort((p, q) => p - q), q = [W * .05, H * .1, W * .95, H * .9]; q.turn = t[t.length >> 1] || 0; list.push(q); }
   for (const q of list) {
     const lw = q[2] - q[0], lh = q[3] - q[1], RW = Math.max(48, Math.min(640, Math.round(48 * lw / lh))), k = RW * 48;
     const f = new Float32Array(k * 3), gx = cw / W, gy = ch / H;
@@ -212,6 +212,11 @@ async function lettering(img, b, number, trust) {
     const g = ctc(tread, new ort.Tensor('float32', f, [1, 3, 48, RW]), CHARS), base = await g, whole = q === list.at(-1) && list.length > boxes.length;
     const l = { text: whole ? '' : base.t, x: q[0] / W, y: (q[1] + q[3]) / 2 / H, h: lh / H, w: lw / W, read: { base: { t: base.t, p: base.p } } };
     lines.push(l); preps.push([l, f, RW, q]);
+  }
+  if (page) { // everything printed in view, in reading order; pieces on one height become one line
+    const good = lines.filter(l => l.read.base.p > .8 && /[\p{L}\p{N}]{2}/u.test(l.text) && !/<{2}/.test(l.text)).sort((p, q) => p.y - q.y), rows = [];
+    for (const l of good) { const last = rows.at(-1); last && Math.abs(last[0].y - l.y) < Math.min(last[0].h, l.h) * .5 ? last.push(l) : rows.push([l]); }
+    return rows.map(r => r.sort((p, q) => p.x - q.x).reduce((a, l, k) => { const t = l.text.trim(); k && l.x - r[k - 1].x - r[k - 1].w <= .03 ? a.at(-1).t += ' ' + t : a.push({ t, x: l.x, h: l.h }); return a; }, []));
   }
   const agree = lines.some(l => l.read.base.p > .85 && same(l.read.base.t) === same(number || '')) && trust > .8 && !lines.some(l => /[^\x00-\x7f]/.test(l.read.base.t));
   if (!own || agree || !number && !preps.length) return { lines: lines.filter(l => l.text.trim()), agree, foreign: false };
@@ -264,7 +269,7 @@ onmessage = ({ data: d }) => {
   if (d.type === 'files') return self.gotFiles(d.bytes);
   chain = chain.then(async () => {
     try {
-      const value = d.type === 'plates' ? await plates(d.img, d.photo) : d.type === 'line' ? await line(d.img) : d.type === 'scripts' ? await moreScripts(d.bytes) : await lettering(d.img, d.box, d.number, d.trust ?? 0);
+      const value = d.type === 'plates' ? await plates(d.img, d.photo) : d.type === 'line' ? await line(d.img) : d.type === 'scripts' ? await moreScripts(d.bytes) : d.type === 'page' ? await lettering(d.img, [0, 0, d.img.width, d.img.height], '', 0, true) : await lettering(d.img, d.box, d.number, d.trust ?? 0);
       postMessage({ type: 'result', id: d.id, value });
     } catch (e) { postMessage({ type: 'result', id: d.id, error: String(e) }); }
   }, () => {});

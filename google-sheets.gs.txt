@@ -1,0 +1,61 @@
+// enable.id scanner -> this Google Sheet
+// Makes the tabs All, Codes, Plates, IDs and Seals, and gives every field its own column.
+// Set up: in your sheet open Extensions > Apps Script, paste this, then
+// Deploy > New deployment > Web app > Execute as: Me > Who has access: Anyone > Deploy.
+// Copy the web app link (it ends in /exec) into the scanner.
+
+const TABS = ['All', 'Codes', 'Plates', 'IDs', 'Seals'];
+const FIRST = { All: ['Scanned', 'Kind', 'Type', 'Result', 'Name', 'Origin', 'Details', 'Raw data', 'Last seen', 'Times', 'ID'] };
+const START = ['ID', 'Scanned', 'Type', 'Result'];
+
+function doGet() { return answer({ ok: true, name: SpreadsheetApp.getActiveSpreadsheet().getName() }); }
+
+function doPost(e) {
+  const lock = LockService.getScriptLock();
+  try {
+    lock.waitLock(25000);
+    const book = SpreadsheetApp.getActiveSpreadsheet();
+    TABS.forEach(function (t) { tab(book, t); });
+    const items = JSON.parse(e.postData.contents).items || [];
+    write(tab(book, 'All'), items.map(function (i) { return i.all; }));
+    TABS.slice(1).forEach(function (t) {
+      write(tab(book, t), items.filter(function (i) { return i.kind === t; }).map(function (i) { return i.own; }));
+    });
+    return answer({ ok: true, name: book.getName(), url: book.getUrl(), rows: items.length });
+  } catch (err) {
+    return answer({ ok: false, error: String(err && err.message || err) });
+  } finally { lock.releaseLock(); }
+}
+
+function tab(book, name) {
+  let s = book.getSheetByName(name);
+  if (!s) s = book.insertSheet(name, TABS.indexOf(name));
+  if (s.getLastColumn() === 0) { const h = FIRST[name] || START; heads(s, 1, h); s.setFrozenRows(1); }
+  return s;
+}
+
+function heads(s, from, names) {
+  const need = from + names.length - 1;
+  if (s.getMaxColumns() < need) s.insertColumnsAfter(s.getMaxColumns(), need - s.getMaxColumns());
+  s.getRange(1, from, 1, names.length).setNumberFormat('@').setValues([names])
+    .setFontWeight('bold').setBackground('#10131c').setFontColor('#ffffff');
+}
+
+function write(s, rows) {
+  if (!rows.length) return;
+  let head = s.getRange(1, 1, 1, s.getLastColumn()).getValues()[0].map(String);
+  const more = [];
+  rows.forEach(function (r) { Object.keys(r).forEach(function (k) { if (head.indexOf(k) < 0 && more.indexOf(k) < 0) more.push(k); }); });
+  if (more.length) { heads(s, head.length + 1, more); head = head.concat(more); }
+  const at = head.indexOf('ID') + 1, last = s.getLastRow();
+  const ids = last > 1 ? s.getRange(2, at, last - 1, 1).getValues().map(function (v) { return String(v[0]); }) : [];
+  rows.forEach(function (r) { // the same scan again replaces its row
+    const line = head.map(function (k) { return r[k] === undefined ? '' : String(r[k]).slice(0, 45000).replace(/^=/, "'="); });
+    let i = ids.indexOf(String(r.ID));
+    if (i < 0) { i = ids.length; ids.push(String(r.ID)); }
+    if (s.getMaxRows() < i + 2) s.insertRowsAfter(s.getMaxRows(), 100);
+    s.getRange(i + 2, 1, 1, line.length).setNumberFormat('@').setValues([line]);
+  });
+}
+
+function answer(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
